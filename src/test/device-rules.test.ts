@@ -28,3 +28,10 @@ describe('production link base',()=>{
  it('accepts go.nomaa.app with trailing slash',()=>{expect(checkLinkBase('https://go.nomaa.app/ ').ok).toBe(true);});
  it('blocks production QR for any other host',()=>{expect(checkLinkBase('https://nomaa.app').ok).toBe(false);expect(checkLinkBase('http://go.nomaa.app').ok).toBe(false);});
 });
+import { normalizeDestinationUrl,needsInstallation } from '@/lib/admin/rules';
+describe('destination entry',()=>{
+ it('adds https:// to a bare domain and accepts it',()=>{const u=normalizeDestinationUrl(' peakparfums.lovable.app ');expect(u).toBe('https://peakparfums.lovable.app');expect(destinationUrl.safeParse(u).success).toBe(true);});
+ it('keeps a full https URL unchanged',()=>{expect(normalizeDestinationUrl('https://peakparfums.lovable.app')).toBe('https://peakparfums.lovable.app');});
+ it('still rejects dangerous or credentialed URLs after normalising',()=>{expect(destinationUrl.safeParse(normalizeDestinationUrl('javascript:alert(1)')).success).toBe(false);expect(destinationUrl.safeParse(normalizeDestinationUrl('user:pw@example.com')).success).toBe(false);});
+ it('an available device with a destination still needs installation',()=>{expect(needsInstallation('disponible',true)).toBe(true);expect(needsInstallation('activo',true)).toBe(false);});
+});

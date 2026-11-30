@@ -32,6 +32,10 @@ export function resolveRedirect(target: RedirectTarget): { ok: true; url: string
  return { ok: true, url: target.destination.destination_url };
 }
 export const destinationUrl = z.string().trim().url().refine(value => { const url = new URL(value); return ['https:', 'http:'].includes(url.protocol) && !url.username && !url.password; }, 'Usa una URL HTTP o HTTPS sin credenciales.');
+/** Adds https:// when a destination is typed as a bare domain; validation of the result is unchanged. */
+export function normalizeDestinationUrl(raw: string): string { const v = raw.trim(); if (!v) return v; return /^[a-z][a-z0-9+.-]*:/i.test(v) ? v : `https://${v.replace(/^\/+/, '')}`; }
+/** A device with a destination still redirects only after an 'instalacion' movement makes it active. */
+export function needsInstallation(status: string, hasDestination: boolean) { return status === 'disponible' && hasDestination; }
 const text = z.string().trim().max(500);
 const id = z.string().uuid();
 const email = z.union([z.literal(''), z.email()]);
