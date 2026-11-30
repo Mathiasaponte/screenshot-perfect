@@ -79,10 +79,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Aponte's Tech · Administración privada" },
+      { title: "NOMAA · Administración privada" },
       { name: "description", content: "Administración privada de dispositivos NFC y QR." },
       { name: "author", content: "Aponte's Tech" },
-      { property: "og:title", content: "Aponte's Tech · Administración privada" },
+      { property: "og:title", content: "NOMAA · Administración privada" },
       { property: "og:description", content: "Administración privada de dispositivos NFC y QR." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

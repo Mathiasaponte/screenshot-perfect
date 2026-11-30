@@ -2,7 +2,7 @@ import { z } from 'zod';
 export const deviceStatuses = ['disponible', 'activo', 'mantenimiento', 'desactivado'] as const;
 export const deviceTypes = ['NFC', 'QR', 'NFC + QR'] as const;
 export const destinationTypes = ['Google Reviews', 'WhatsApp', 'menú', 'reservaciones', 'sitio web', 'otro'] as const;
-export const productionLinkBase = 'https://go.apontetech.com';
+export const productionLinkBase = 'https://go.nomaa.app';
 // One setting decides the link host; the /n/{public_code} path never changes, so moving to the production domain needs no reprinting logic changes.
 export function linkBase(): string { const configured = (import.meta.env['VITE_PUBLIC_LINK_BASE'] as string | undefined)?.trim(); if (configured) return configured.replace(/\/+$/, ''); if (typeof window !== 'undefined') return window.location.origin; return productionLinkBase; }
 export function permanentUrl(publicCode: string, base: string = linkBase()) { return `${base.replace(/\/+$/, '')}/n/${publicCode}`; }

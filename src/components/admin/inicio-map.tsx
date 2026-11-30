@@ -189,7 +189,7 @@ export function InicioMap() {
     <div className="inicio-vignette" aria-hidden="true" />
 
     <header className="inicio-hud inicio-title">
-      <div className="text-[10px] tracking-[0.3em] text-muted-foreground">APONTE'S TECH · CENTRO DE OPERACIONES</div>
+      <div className="text-[10px] tracking-[0.3em] text-muted-foreground">NOMAA · CENTRO DE OPERACIONES</div>
       <h1 className="text-3xl sm:text-4xl font-semibold tracking-[0.18em] mt-2">INICIO</h1>
       <div className="font-mono text-[10px] text-muted-foreground mt-3 flex items-center gap-2"><span className="connection-dot" />CANCÚN, Q. ROO · 21.1619° N 86.8515° W</div>
     </header>
