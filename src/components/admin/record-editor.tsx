@@ -1,0 +1,34 @@
+import { useState, type FormEvent } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { useServerFn } from '@tanstack/react-start';
+import { Loader2, Save } from 'lucide-react';
+import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Dialog,DialogContent,DialogTitle,DialogDescription } from '@/components/ui/dialog';
+import { saveRecord } from '@/lib/admin/admin.functions';
+import { mutationSchema,deviceStatuses,deviceTypes,destinationTypes,type EditableTable } from '@/lib/admin/rules';
+import type { Workspace } from '@/lib/admin/query';
+export type RecordRow = Record<string,string|number|boolean|null>;
+type Field={key:string;label:string;type?:string;required?:boolean;options?:{value:string;label:string}[]};
+const choices=(items:readonly string[])=>items.map(value=>({value,label:value.charAt(0).toUpperCase()+value.slice(1)}));
+const statuses:Field={key:'status',label:'Estado',options:choices(['activo','inactivo'])};
+export const tableLabels={businesses:'establecimiento',branches:'sucursal',devices:'dispositivo',destinations:'destino'};
+export function RecordEditor({table,row,data,onClose}:{table:EditableTable;row:RecordRow|null;data:Workspace;onClose:()=>void}){
+ const [values,setValues]=useState<RecordRow>({...row});const [busy,setBusy]=useState(false);const [error,setError]=useState('');const queryClient=useQueryClient();const save=useServerFn(saveRecord);
+ const businesses=data.businesses.map(b=>({value:b.id,label:b.name}));const branches=data.branches.filter(b=>b.business_id===values['business_id']).map(b=>({value:b.id,label:b.name}));
+ const fields:Field[]=table==='businesses'?[
+ {key:'name',label:'Nombre comercial',required:true},{key:'category',label:'Categoría'},{key:'contact_name',label:'Nombre de contacto'},{key:'phone',label:'Teléfono',type:'tel'},{key:'email',label:'Correo electrónico',type:'email'},statuses,
+ ]:table==='branches'?[
+ {key:'name',label:'Nombre de sucursal',required:true},{key:'business_id',label:'Establecimiento',required:true,options:businesses},{key:'address',label:'Dirección'},{key:'city',label:'Ciudad'},{key:'state',label:'Estado / provincia'},{key:'postal_code',label:'Código postal'},{key:'latitude',label:'Latitud (opcional)',type:'number'},{key:'longitude',label:'Longitud (opcional)',type:'number'},statuses,
+ ]:table==='devices'?[
+ {key:'device_type',label:'Tipo de hardware',required:true,options:choices(deviceTypes)},{key:'status',label:'Estado',required:true,options:choices(deviceStatuses)},{key:'business_id',label:'Establecimiento',options:businesses},{key:'branch_id',label:'Sucursal',options:branches},{key:'installation_location',label:'Ubicación dentro del establecimiento'},{key:'installed_at',label:'Fecha de instalación',type:'date'},
+ ]:[{key:'device_id',label:'Dispositivo',required:true,options:data.devices.map(d=>({value:d.id,label:d.internal_code}))},{key:'destination_type',label:'Tipo de destino',options:choices(destinationTypes)},{key:'destination_url',label:'URL de destino',required:true,type:'url'}];
+ const defaultValue=(field:Field)=>field.key==='status'?(table==='devices'?'disponible':'activo'):field.key==='device_type'?'NFC':field.key==='destination_type'?'otro':'';
+ async function submit(event:FormEvent){event.preventDefault();setBusy(true);setError('');try{
+ const payload:Record<string,unknown>={};for(const field of fields){let value:unknown=values[field.key]??defaultValue(field);if(field.type==='number')value=value===''?null:Number(value);if(field.key==='installed_at')value=value?new Date(String(value)).toISOString():null;if(['business_id','branch_id'].includes(field.key)&&!value)value=null;payload[field.key]=value;}
+ if(table==='destinations')payload['is_active']=true;
+ const input=mutationSchema.parse({table,...(row?.['id']?{id:row['id']}:{}),values:payload});await save({data:input});await queryClient.invalidateQueries({queryKey:['workspace']});toast.success('Cambios guardados');onClose();
+ }catch(err){setError(err instanceof Error?err.message:'No se pudieron guardar los cambios.');}finally{setBusy(false);}}
+ return <Dialog open onOpenChange={open=>{if(!open&&!busy)onClose();}}><DialogContent className="max-h-[90svh] overflow-y-auto max-w-xl"><DialogTitle>{row?.['id']?'Editar':'Nuevo'} {tableLabels[table]}</DialogTitle><DialogDescription>{table==='destinations'?'El enlace permanente del dispositivo se conserva.':'Información del registro'}</DialogDescription><form onSubmit={submit} className="space-y-6"><div className="form-grid">{fields.map(field=><label className={`field-label ${field.key==='destination_url'?'sm:col-span-2':''}`} key={field.key}>{field.label}{field.options?<select aria-label={field.label} className="select-input" required={field.required} value={String(values[field.key]??defaultValue(field))} disabled={field.key==='device_id'&&Boolean(row?.['id'])} onChange={event=>setValues(v=>({...v,[field.key]:event.target.value,...(field.key==='business_id'?{branch_id:''}:{})}))}><option value="">Seleccionar</option>{field.options.map(o=><option value={o.value} key={o.value}>{o.label}</option>)}</select>:<Input type={field.type??'text'} step={field.type==='number'?'any':undefined} required={field.required} value={field.type==='date'?String(values[field.key]??'').slice(0,10):String(values[field.key]??'')} onChange={event=>setValues(v=>({...v,[field.key]:event.target.value}))}/>}</label>)}</div>{error&&<p role="alert" className="text-destructive text-xs break-words">{error}</p>}<div className="flex justify-end gap-2"><Button variant="outline" type="button" disabled={busy} onClick={onClose}>Cancelar</Button><Button disabled={busy} type="submit">{busy?<Loader2 className="animate-spin"/>:<Save/>}Guardar {tableLabels[table]}</Button></div></form></DialogContent></Dialog>;
+}

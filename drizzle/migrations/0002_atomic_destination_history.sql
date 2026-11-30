@@ -1,0 +1,5 @@
+DROP TRIGGER destination_tracking ON public.destinations;
+CREATE OR REPLACE FUNCTION public.track_destination() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ BEGIN IF TG_OP='INSERT' THEN INSERT INTO public.destination_history(device_id,previous_url,new_url,changed_by) VALUES(NEW.device_id,NULL,NEW.destination_url,auth.uid()); ELSIF NEW.destination_url IS DISTINCT FROM OLD.destination_url THEN INSERT INTO public.destination_history(device_id,previous_url,new_url,changed_by) VALUES(NEW.device_id,OLD.destination_url,NEW.destination_url,auth.uid()); END IF; RETURN NEW; END $$;
+CREATE FUNCTION public.stamp_destination() RETURNS trigger LANGUAGE plpgsql SET search_path=public AS $$ BEGIN NEW.updated_at=now(); RETURN NEW; END $$;
+CREATE TRIGGER destination_timestamp BEFORE UPDATE ON public.destinations FOR EACH ROW EXECUTE FUNCTION public.stamp_destination();
+CREATE TRIGGER destination_tracking AFTER INSERT OR UPDATE ON public.destinations FOR EACH ROW EXECUTE FUNCTION public.track_destination();

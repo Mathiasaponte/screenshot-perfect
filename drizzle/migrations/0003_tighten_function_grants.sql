@@ -1,0 +1,3 @@
+REVOKE EXECUTE ON FUNCTION public.bootstrap_verified_owner(),public.create_profile(),public.track_audit(),public.track_destination(),public.track_device() FROM anon,authenticated;
+REVOKE EXECUTE ON FUNCTION public.is_internal(),public.is_owner(),public.dashboard_summary(integer) FROM anon;
+GRANT EXECUTE ON FUNCTION public.is_internal(),public.is_owner(),public.dashboard_summary(integer) TO authenticated;
