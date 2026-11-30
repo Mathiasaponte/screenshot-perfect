@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application architecture
+- Keep operational mutations in authenticated TanStack server functions using the caller-scoped client; RLS and database triggers enforce private access and permanent device identifiers.
+- Store internal roles separately from profiles; only owners may provision staff through privileged server functions after a caller-scoped role check.
+- Use database triggers for immutable destination history, inventory movements and audit records so every write path preserves the same rules.
+- Keep each navigation module in its own protected route and share the administrative shell and record editor.
+- Reserve the permanent device-link resolver for a future authenticated-provider server route deployment; do not implement a mock browser redirect.
