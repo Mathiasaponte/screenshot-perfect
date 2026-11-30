@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Dialog,DialogContent,DialogTitle,DialogDescription } from '@/components/ui/dialog';
 import { saveRecord } from '@/lib/admin/admin.functions';
-import { mutationSchema,deviceStatuses,deviceTypes,destinationTypes,type EditableTable } from '@/lib/admin/rules';
+import { mutationSchema,deviceTypes,destinationTypes,type EditableTable } from '@/lib/admin/rules';
 import type { Workspace } from '@/lib/admin/query';
 export type RecordRow = Record<string,string|number|boolean|null>;
 type Field={key:string;label:string;type?:string;required?:boolean;options?:{value:string;label:string}[]};
@@ -22,7 +22,7 @@ export function RecordEditor({table,row,data,onClose}:{table:EditableTable;row:R
  ]:table==='branches'?[
  {key:'name',label:'Nombre de sucursal',required:true},{key:'business_id',label:'Establecimiento',required:true,options:businesses},{key:'address',label:'Dirección'},{key:'city',label:'Ciudad'},{key:'state',label:'Estado / provincia'},{key:'postal_code',label:'Código postal'},{key:'latitude',label:'Latitud (opcional)',type:'number'},{key:'longitude',label:'Longitud (opcional)',type:'number'},statuses,
  ]:table==='devices'?[
- {key:'device_type',label:'Tipo de hardware',required:true,options:choices(deviceTypes)},{key:'status',label:'Estado',required:true,options:choices(deviceStatuses)},{key:'business_id',label:'Establecimiento',options:businesses},{key:'branch_id',label:'Sucursal',options:branches},{key:'installation_location',label:'Ubicación dentro del establecimiento'},{key:'installed_at',label:'Fecha de instalación',type:'date'},
+ {key:'device_type',label:'Tipo de hardware',required:true,options:choices(deviceTypes)},{key:'business_id',label:'Establecimiento',options:businesses},{key:'branch_id',label:'Sucursal',options:branches},{key:'installation_location',label:'Ubicación dentro del establecimiento'},{key:'installed_at',label:'Fecha de instalación',type:'date'},
  ]:[{key:'device_id',label:'Dispositivo',required:true,options:data.devices.map(d=>({value:d.id,label:d.internal_code}))},{key:'destination_type',label:'Tipo de destino',options:choices(destinationTypes)},{key:'destination_url',label:'URL de destino',required:true,type:'url'}];
  const defaultValue=(field:Field)=>field.key==='status'?(table==='devices'?'disponible':'activo'):field.key==='device_type'?'NFC':field.key==='destination_type'?'otro':'';
  async function submit(event:FormEvent){event.preventDefault();setBusy(true);setError('');try{

@@ -41,3 +41,4 @@ use the editor.
 - INICIO groups devices into one map point per branch (GeoJSON source with clustering), never offsetting stored coordinates. Why: overlapping pins and fake positions.
 - Per-device redirect activity comes from the device_activity() SQL aggregate, not row scans. Why: correct at any event volume.
 - Direct status edits map to valid inventory movement types in track_device(); written-off devices re-enter only via 'entrada'. Why: inventory history must use movement types only.
+- Device status changes only inside record_inventory_movement (app.explicit_movement flag); triggers reject other status updates and non-'disponible' inserts. Why: inventory history must cover every state change.

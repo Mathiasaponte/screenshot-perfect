@@ -14,7 +14,7 @@ export const movementSchema = z.object({ device_id: z.string().uuid(), movement:
 export function allowedMovements(status: string, assigned: boolean): (typeof movementTypes)[number][] {
  switch (status) {
   case 'disponible': return assigned ? ['asignacion','instalacion','devolucion','mantenimiento','salida'] : ['asignacion','instalacion','mantenimiento','salida'];
-  case 'activo': return ['devolucion','mantenimiento'];
+  case 'activo': return ['devolucion','mantenimiento','salida'];
   case 'mantenimiento': return ['instalacion','devolucion','salida'];
   case 'desactivado': return ['entrada'];
   default: return [];
@@ -35,11 +35,13 @@ const email = z.union([z.literal(''), z.email()]);
 export const businessSchema = z.object({ name: text.min(1), category: text, contact_name: text, phone: text, email, status: z.enum(['activo','inactivo']) });
 export const branchSchema = z.object({ name:text.min(1), business_id:id, address:text,city:text,state:text,postal_code:text,latitude:z.number().min(-90).max(90).nullable(),longitude:z.number().min(-180).max(180).nullable(),status:z.enum(['activo','inactivo']) });
 export const deviceSchema = z.object({ device_type:z.enum(deviceTypes),business_id:id.nullable(),branch_id:id.nullable(),installation_location:text,status:z.enum(deviceStatuses),installed_at:z.iso.datetime().nullable() });
+// Status is never accepted from ordinary edits: it changes only through record_inventory_movement.
+export const deviceEditSchema = deviceSchema.omit({ status: true });
 export const destinationSchema = z.object({device_id:id,destination_url:destinationUrl,destination_type:z.enum(destinationTypes),is_active:z.boolean()});
 export const mutationSchema = z.discriminatedUnion('table',[
  z.object({table:z.literal('businesses'),id:id.optional(),values:businessSchema}),
  z.object({table:z.literal('branches'),id:id.optional(),values:branchSchema}),
- z.object({table:z.literal('devices'),id:id.optional(),values:deviceSchema}),
+ z.object({table:z.literal('devices'),id:id.optional(),values:deviceEditSchema}),
  z.object({table:z.literal('destinations'),id:id.optional(),values:destinationSchema}),
 ]);
 export type Mutation = z.infer<typeof mutationSchema>;
