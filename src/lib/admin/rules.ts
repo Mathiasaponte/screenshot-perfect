@@ -46,3 +46,7 @@ export type Mutation = z.infer<typeof mutationSchema>;
 export type EditableTable = Mutation['table'];
 export function isInternalRole(role: string) { return role==='owner' || role==='operator'; }
 export const summarySchema = z.object({businesses:z.number(),branches:z.number(),devices:z.number(),active:z.number(),available:z.number(),maintenance:z.number(),inactive:z.number(),redirects:z.number(),period_redirects:z.number(),daily:z.array(z.object({day:z.string(),total:z.number()})),by_device:z.array(z.object({internal_code:z.string(),total:z.number()})),by_business:z.array(z.object({name:z.string(),total:z.number()}))});
+
+/** Map locations show their most operational device state first. */
+export const STATUS_ORDER = ['activo', 'mantenimiento', 'disponible', 'desactivado'] as const;
+export function dominantStatus(statuses: string[]) { return STATUS_ORDER.find(st => statuses.includes(st)) ?? 'desactivado'; }

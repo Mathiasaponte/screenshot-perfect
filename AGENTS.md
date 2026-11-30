@@ -38,3 +38,6 @@ use the editor.
 - Record inventory movements only through the record_inventory_movement database function, which enforces role and valid state transitions.
 - INICIO (/inicio) is the home: a full-screen MapLibre map on the keyless OpenFreeMap dark style; old /overview redirects there. Why: real geography without API keys.
 - Map pins come only from devices whose branch has stored coordinates; ambient canvas effects never encode business data. Why: never invent locations or activity.
+- INICIO groups devices into one map point per branch (GeoJSON source with clustering), never offsetting stored coordinates. Why: overlapping pins and fake positions.
+- Per-device redirect activity comes from the device_activity() SQL aggregate, not row scans. Why: correct at any event volume.
+- Direct status edits map to valid inventory movement types in track_device(); written-off devices re-enter only via 'entrada'. Why: inventory history must use movement types only.

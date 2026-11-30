@@ -366,6 +366,7 @@ export type Database = {
     }
     Functions: {
       dashboard_summary: { Args: { days?: number }; Returns: Json }
+      device_activity: { Args: never; Returns: Json }
       is_internal: { Args: never; Returns: boolean }
       is_owner: { Args: never; Returns: boolean }
       record_inventory_movement: {

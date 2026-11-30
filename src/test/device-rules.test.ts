@@ -1,5 +1,5 @@
 import { describe,it,expect } from 'vitest';
-import { resolveRedirect,allowedMovements,publicCodePattern,permanentUrl,destinationUrl,deviceSchema,mutationSchema,isInternalRole } from '@/lib/admin/rules';
+import { resolveRedirect,allowedMovements,publicCodePattern,permanentUrl,destinationUrl,deviceSchema,mutationSchema,isInternalRole,dominantStatus } from '@/lib/admin/rules';
 describe('Device business rules',()=>{
  it('uses the required permanent NFC and QR URL',()=>{expect(permanentUrl('d0a2e60fbf664817835d36b3ba1924d1','https://go.apontetech.com')).toBe('https://go.apontetech.com/n/d0a2e60fbf664817835d36b3ba1924d1');});
  it('destination edits never accept a public identifier change',()=>{const r=mutationSchema.parse({table:'destinations',values:{device_id:'5bf9b3de-3dc4-4b77-b5f2-ae4d998e8d44',destination_url:'https://example.com/menu',destination_type:'menú',is_active:true,public_code:'changed'}});expect(r.values).not.toHaveProperty('public_code');});
@@ -17,4 +17,6 @@ describe('Device business rules',()=>{
  });
  it('only offers consistent inventory movements',()=>{expect(allowedMovements('activo',true)).not.toContain('instalacion');expect(allowedMovements('desactivado',false)).toEqual(['entrada']);expect(allowedMovements('disponible',false)).not.toContain('devolucion');});
  it('accepts only unguessable 32-character public codes',()=>{expect(publicCodePattern.test('d0a2e60fbf664817835d36b3ba1924d1')).toBe(true);expect(publicCodePattern.test('AT-000001')).toBe(false);});
+ it('a shared location shows its most operational device state',()=>{expect(dominantStatus(['disponible','activo'])).toBe('activo');expect(dominantStatus(['desactivado','mantenimiento'])).toBe('mantenimiento');expect(dominantStatus(['desactivado','disponible'])).toBe('disponible');});
+ it('never redirects to a dangerous or credentialed stored destination',()=>{expect(resolveRedirect({status:'activo',destination:{destination_url:'javascript:alert(1)',is_active:true}})).toEqual({ok:false,reason:'no_destination'});expect(resolveRedirect({status:'activo',destination:{destination_url:'https://a:b@example.com',is_active:true}})).toEqual({ok:false,reason:'no_destination'});});
 });
