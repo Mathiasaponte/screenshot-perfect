@@ -55,3 +55,11 @@ export const recordMovement = createServerFn({method:'POST'}).middleware([requir
  if(result.error)throw new Error(result.error.message);
  return {id:result.data};
 });
+// Latest real redirect per device for the INICIO map; scoped by the caller's RLS.
+export const getDeviceActivity = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).handler(async({context})=>{
+ const r=await context.supabase.from('device_events').select('device_id,occurred_at').order('occurred_at',{ascending:false}).limit(5000);
+ if(r.error)throw new Error(r.error.message);
+ const last:Record<string,string>={};const counts:Record<string,number>={};
+ for(const e of r.data){ if(!last[e.device_id])last[e.device_id]=e.occurred_at; counts[e.device_id]=(counts[e.device_id]??0)+1; }
+ return {last,counts,latest:r.data[0]?.occurred_at??null};
+});

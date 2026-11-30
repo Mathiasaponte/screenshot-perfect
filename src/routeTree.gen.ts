@@ -18,6 +18,7 @@ import { Route as AuthenticatedConfiguracionRouteImport } from './routes/_authen
 import { Route as AuthenticatedDestinosRouteImport } from './routes/_authenticated/destinos'
 import { Route as AuthenticatedDispositivosRouteImport } from './routes/_authenticated/dispositivos'
 import { Route as AuthenticatedEstablecimientosRouteImport } from './routes/_authenticated/establecimientos'
+import { Route as AuthenticatedInicioRouteImport } from './routes/_authenticated/inicio'
 import { Route as AuthenticatedInventarioRouteImport } from './routes/_authenticated/inventario'
 import { Route as AuthenticatedOverviewRouteImport } from './routes/_authenticated/overview'
 import { Route as AuthenticatedSucursalesRouteImport } from './routes/_authenticated/sucursales'
@@ -70,6 +71,11 @@ const AuthenticatedEstablecimientosRoute =
     path: '/establecimientos',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedInicioRoute = AuthenticatedInicioRouteImport.update({
+  id: '/inicio',
+  path: '/inicio',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedInventarioRoute = AuthenticatedInventarioRouteImport.update({
   id: '/inventario',
   path: '/inventario',
@@ -100,6 +106,7 @@ export interface FileRoutesByFullPath {
   '/destinos': typeof AuthenticatedDestinosRoute
   '/dispositivos': typeof AuthenticatedDispositivosRoute
   '/establecimientos': typeof AuthenticatedEstablecimientosRoute
+  '/inicio': typeof AuthenticatedInicioRoute
   '/inventario': typeof AuthenticatedInventarioRoute
   '/overview': typeof AuthenticatedOverviewRoute
   '/sucursales': typeof AuthenticatedSucursalesRoute
@@ -114,6 +121,7 @@ export interface FileRoutesByTo {
   '/destinos': typeof AuthenticatedDestinosRoute
   '/dispositivos': typeof AuthenticatedDispositivosRoute
   '/establecimientos': typeof AuthenticatedEstablecimientosRoute
+  '/inicio': typeof AuthenticatedInicioRoute
   '/inventario': typeof AuthenticatedInventarioRoute
   '/overview': typeof AuthenticatedOverviewRoute
   '/sucursales': typeof AuthenticatedSucursalesRoute
@@ -130,6 +138,7 @@ export interface FileRoutesById {
   '/_authenticated/destinos': typeof AuthenticatedDestinosRoute
   '/_authenticated/dispositivos': typeof AuthenticatedDispositivosRoute
   '/_authenticated/establecimientos': typeof AuthenticatedEstablecimientosRoute
+  '/_authenticated/inicio': typeof AuthenticatedInicioRoute
   '/_authenticated/inventario': typeof AuthenticatedInventarioRoute
   '/_authenticated/overview': typeof AuthenticatedOverviewRoute
   '/_authenticated/sucursales': typeof AuthenticatedSucursalesRoute
@@ -146,6 +155,7 @@ export interface FileRouteTypes {
     | '/destinos'
     | '/dispositivos'
     | '/establecimientos'
+    | '/inicio'
     | '/inventario'
     | '/overview'
     | '/sucursales'
@@ -160,6 +170,7 @@ export interface FileRouteTypes {
     | '/destinos'
     | '/dispositivos'
     | '/establecimientos'
+    | '/inicio'
     | '/inventario'
     | '/overview'
     | '/sucursales'
@@ -175,6 +186,7 @@ export interface FileRouteTypes {
     | '/_authenticated/destinos'
     | '/_authenticated/dispositivos'
     | '/_authenticated/establecimientos'
+    | '/_authenticated/inicio'
     | '/_authenticated/inventario'
     | '/_authenticated/overview'
     | '/_authenticated/sucursales'
@@ -254,6 +266,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedEstablecimientosRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/inicio': {
+      id: '/_authenticated/inicio'
+      path: '/inicio'
+      fullPath: '/inicio'
+      preLoaderRoute: typeof AuthenticatedInicioRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/inventario': {
       id: '/_authenticated/inventario'
       path: '/inventario'
@@ -291,6 +310,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDestinosRoute: typeof AuthenticatedDestinosRoute
   AuthenticatedDispositivosRoute: typeof AuthenticatedDispositivosRoute
   AuthenticatedEstablecimientosRoute: typeof AuthenticatedEstablecimientosRoute
+  AuthenticatedInicioRoute: typeof AuthenticatedInicioRoute
   AuthenticatedInventarioRoute: typeof AuthenticatedInventarioRoute
   AuthenticatedOverviewRoute: typeof AuthenticatedOverviewRoute
   AuthenticatedSucursalesRoute: typeof AuthenticatedSucursalesRoute
@@ -302,6 +322,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDestinosRoute: AuthenticatedDestinosRoute,
   AuthenticatedDispositivosRoute: AuthenticatedDispositivosRoute,
   AuthenticatedEstablecimientosRoute: AuthenticatedEstablecimientosRoute,
+  AuthenticatedInicioRoute: AuthenticatedInicioRoute,
   AuthenticatedInventarioRoute: AuthenticatedInventarioRoute,
   AuthenticatedOverviewRoute: AuthenticatedOverviewRoute,
   AuthenticatedSucursalesRoute: AuthenticatedSucursalesRoute,

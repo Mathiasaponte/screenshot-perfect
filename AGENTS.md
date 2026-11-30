@@ -36,3 +36,5 @@ use the editor.
 - Keep each navigation module in its own protected route and share the administrative shell and record editor.
 - Resolve permanent device links in the public server route /n/$code: privileged read limited to status and destination, event logged server-side; link host comes only from VITE_PUBLIC_LINK_BASE so moving domains never changes the path.
 - Record inventory movements only through the record_inventory_movement database function, which enforces role and valid state transitions.
+- INICIO (/inicio) is the home: a full-screen MapLibre map on the keyless OpenFreeMap dark style; old /overview redirects there. Why: real geography without API keys.
+- Map pins come only from devices whose branch has stored coordinates; ambient canvas effects never encode business data. Why: never invent locations or activity.
