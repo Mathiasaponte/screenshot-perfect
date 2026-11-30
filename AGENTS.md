@@ -42,4 +42,4 @@ use the editor.
 - Per-device redirect activity comes from the device_activity() SQL aggregate, not row scans. Why: correct at any event volume.
 - Direct status edits map to valid inventory movement types in track_device(); written-off devices re-enter only via 'entrada'. Why: inventory history must use movement types only.
 - Device status changes only inside record_inventory_movement (app.explicit_movement flag); triggers reject other status updates and non-'disponible' inserts. Why: inventory history must cover every state change.
-- Brand: NOMAA is the product name everywhere; Aponte's Tech appears only as 'Powered by Aponte's Tech' / operator. Production link host is go.nomaa.app via VITE_PUBLIC_LINK_BASE. Why: brand architecture chosen by owner.
+- Brand: NOMAA is the product name everywhere; Aponte's Tech appears only as 'Powered by Aponte's Tech' / operator. Links never use the browser origin: VITE_PUBLIC_LINK_BASE (.env.production) or the productionLinkBase constant, and QR export is blocked unless it equals https://go.nomaa.app. Why: brand architecture chosen by owner.

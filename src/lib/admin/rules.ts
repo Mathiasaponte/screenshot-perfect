@@ -4,7 +4,10 @@ export const deviceTypes = ['NFC', 'QR', 'NFC + QR'] as const;
 export const destinationTypes = ['Google Reviews', 'WhatsApp', 'menú', 'reservaciones', 'sitio web', 'otro'] as const;
 export const productionLinkBase = 'https://go.nomaa.app';
 // One setting decides the link host; the /n/{public_code} path never changes, so moving to the production domain needs no reprinting logic changes.
-export function linkBase(): string { const configured = (import.meta.env['VITE_PUBLIC_LINK_BASE'] as string | undefined)?.trim(); if (configured) return configured.replace(/\/+$/, ''); if (typeof window !== 'undefined') return window.location.origin; return productionLinkBase; }
+// Links never fall back to the browser origin: every QR/NFC link uses the production redirect host.
+export function checkLinkBase(raw: string | undefined): { base: string; ok: boolean; reason?: string } { const base = (raw?.trim() || productionLinkBase).replace(/\/+$/, ''); if (base !== productionLinkBase) return { base, ok: false, reason: `La dirección base configurada (${base}) no es ${productionLinkBase}.` }; return { base, ok: true }; }
+export const linkBaseStatus = checkLinkBase(import.meta.env['VITE_PUBLIC_LINK_BASE'] as string | undefined);
+export function linkBase(): string { return linkBaseStatus.base; }
 export function permanentUrl(publicCode: string, base: string = linkBase()) { return `${base.replace(/\/+$/, '')}/n/${publicCode}`; }
 export const publicCodePattern = /^[a-f0-9]{32}$/;
 export const movementTypes = ['entrada','salida','asignacion','instalacion','devolucion','mantenimiento'] as const;

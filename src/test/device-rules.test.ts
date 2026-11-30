@@ -22,3 +22,9 @@ describe('Device business rules',()=>{
  it('ordinary device edits cannot change the status',()=>{const r=mutationSchema.parse({table:'devices',id:'5bf9b3de-3dc4-4b77-b5f2-ae4d998e8d44',values:{device_type:'NFC',business_id:null,branch_id:null,installation_location:'',installed_at:null,status:'activo'}});expect(r.values).not.toHaveProperty('status');});
  it('a written-off device can only re-enter the warehouse, and an installed one can be written off',()=>{expect(allowedMovements('desactivado',true)).toEqual(['entrada']);expect(allowedMovements('activo',true)).toContain('salida');});
 });
+import { checkLinkBase } from '@/lib/admin/rules';
+describe('production link base',()=>{
+ it('defaults to go.nomaa.app when unset',()=>{expect(checkLinkBase(undefined)).toEqual({base:'https://go.nomaa.app',ok:true});});
+ it('accepts go.nomaa.app with trailing slash',()=>{expect(checkLinkBase('https://go.nomaa.app/ ').ok).toBe(true);});
+ it('blocks production QR for any other host',()=>{expect(checkLinkBase('https://nomaa.app').ok).toBe(false);expect(checkLinkBase('http://go.nomaa.app').ok).toBe(false);});
+});
