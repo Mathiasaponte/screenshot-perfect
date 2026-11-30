@@ -1,6 +1,6 @@
 import { createServerFn } from '@tanstack/react-start';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
-import { mutationSchema, summarySchema } from './rules';
+import { mutationSchema, summarySchema, movementSchema } from './rules';
 import { z } from 'zod';
 
 export const getWorkspace = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(z.object({days:z.number().int().min(1).max(365).default(30)})).handler(async ({context,data}) => {
@@ -48,4 +48,10 @@ export const createStaff = createServerFn({method:'POST'}).middleware([requireSu
  if(assigned.error){await supabaseAdmin.auth.admin.deleteUser(created.data.user.id);throw new Error('No se pudieron asignar los permisos.');}
  await supabaseAdmin.from('audit_logs').insert({actor_id:context.userId,action:'CREATE_STAFF',entity_type:'user_roles',entity_id:created.data.user.id,metadata:{role:data.role}});
  return {id:created.data.user.id};
+});
+export const recordMovement = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(movementSchema).handler(async({data,context})=>{
+ // The database function checks the role, locks the device and rejects inconsistent transitions.
+ const result=await context.supabase.rpc('record_inventory_movement',{_device_id:data.device_id,_movement:data.movement,_notes:data.notes,...(data.business_id?{_business_id:data.business_id}:{}),...(data.branch_id?{_branch_id:data.branch_id}:{})});
+ if(result.error)throw new Error(result.error.message);
+ return {id:result.data};
 });

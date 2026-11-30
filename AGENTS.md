@@ -34,4 +34,5 @@ use the editor.
 - Store internal roles separately from profiles; only owners may provision staff through privileged server functions after a caller-scoped role check.
 - Use database triggers for immutable destination history, inventory movements and audit records so every write path preserves the same rules.
 - Keep each navigation module in its own protected route and share the administrative shell and record editor.
-- Reserve the permanent device-link resolver for a future authenticated-provider server route deployment; do not implement a mock browser redirect.
+- Resolve permanent device links in the public server route /n/$code: privileged read limited to status and destination, event logged server-side; link host comes only from VITE_PUBLIC_LINK_BASE so moving domains never changes the path.
+- Record inventory movements only through the record_inventory_movement database function, which enforces role and valid state transitions.

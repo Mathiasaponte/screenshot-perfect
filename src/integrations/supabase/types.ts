@@ -368,6 +368,16 @@ export type Database = {
       dashboard_summary: { Args: { days?: number }; Returns: Json }
       is_internal: { Args: never; Returns: boolean }
       is_owner: { Args: never; Returns: boolean }
+      record_inventory_movement: {
+        Args: {
+          _branch_id?: string
+          _business_id?: string
+          _device_id: string
+          _movement: string
+          _notes?: string
+        }
+        Returns: string
+      }
     }
     Enums: {
       app_role: "owner" | "operator"

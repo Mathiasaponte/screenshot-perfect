@@ -29,6 +29,13 @@
       "when": 1796021137571,
       "tag": "0003_tighten_function_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796022175574,
+      "tag": "0004_inventory_movements_and_redirects",
+      "breakpoints": true
     }
   ]
 }

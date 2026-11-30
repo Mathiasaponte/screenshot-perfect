@@ -2,7 +2,32 @@ import { z } from 'zod';
 export const deviceStatuses = ['disponible', 'activo', 'mantenimiento', 'desactivado'] as const;
 export const deviceTypes = ['NFC', 'QR', 'NFC + QR'] as const;
 export const destinationTypes = ['Google Reviews', 'WhatsApp', 'menú', 'reservaciones', 'sitio web', 'otro'] as const;
-export function permanentUrl(publicCode: string) { return `https://go.apontetech.com/n/${publicCode}`; }
+export const productionLinkBase = 'https://go.apontetech.com';
+// One setting decides the link host; the /n/{public_code} path never changes, so moving to the production domain needs no reprinting logic changes.
+export function linkBase(): string { const configured = (import.meta.env['VITE_PUBLIC_LINK_BASE'] as string | undefined)?.trim(); if (configured) return configured.replace(/\/+$/, ''); if (typeof window !== 'undefined') return window.location.origin; return productionLinkBase; }
+export function permanentUrl(publicCode: string, base: string = linkBase()) { return `${base.replace(/\/+$/, '')}/n/${publicCode}`; }
+export const publicCodePattern = /^[a-f0-9]{32}$/;
+export const movementTypes = ['entrada','salida','asignacion','instalacion','devolucion','mantenimiento'] as const;
+export const movementLabels: Record<(typeof movementTypes)[number], string> = { entrada:'Entrada', salida:'Salida / baja', asignacion:'Asignación', instalacion:'Instalación', devolucion:'Devolución', mantenimiento:'Mantenimiento' };
+export const movementSchema = z.object({ device_id: z.string().uuid(), movement: z.enum(movementTypes), business_id: z.string().uuid().nullable(), branch_id: z.string().uuid().nullable(), notes: z.string().trim().max(500) });
+/** Mirrors the database rule in record_inventory_movement so the panel only offers valid movements. */
+export function allowedMovements(status: string, assigned: boolean): (typeof movementTypes)[number][] {
+ switch (status) {
+  case 'disponible': return assigned ? ['asignacion','instalacion','devolucion','mantenimiento','salida'] : ['asignacion','instalacion','mantenimiento','salida'];
+  case 'activo': return ['devolucion','mantenimiento'];
+  case 'mantenimiento': return ['instalacion','devolucion','salida'];
+  case 'desactivado': return ['entrada'];
+  default: return [];
+ }
+}
+/** Decides whether a public link may redirect. */
+export type RedirectTarget = { status: string; destination: { destination_url: string; is_active: boolean } | null } | null;
+export function resolveRedirect(target: RedirectTarget): { ok: true; url: string } | { ok: false; reason: 'not_found' | 'inactive' | 'no_destination' } {
+ if (!target) return { ok: false, reason: 'not_found' };
+ if (target.status !== 'activo') return { ok: false, reason: 'inactive' };
+ if (!target.destination || !target.destination.is_active || !destinationUrl.safeParse(target.destination.destination_url).success) return { ok: false, reason: 'no_destination' };
+ return { ok: true, url: target.destination.destination_url };
+}
 export const destinationUrl = z.string().trim().url().refine(value => { const url = new URL(value); return ['https:', 'http:'].includes(url.protocol) && !url.username && !url.password; }, 'Usa una URL HTTP o HTTPS sin credenciales.');
 const text = z.string().trim().max(500);
 const id = z.string().uuid();

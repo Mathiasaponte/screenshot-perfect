@@ -21,6 +21,7 @@ import { Route as AuthenticatedEstablecimientosRouteImport } from './routes/_aut
 import { Route as AuthenticatedInventarioRouteImport } from './routes/_authenticated/inventario'
 import { Route as AuthenticatedOverviewRouteImport } from './routes/_authenticated/overview'
 import { Route as AuthenticatedSucursalesRouteImport } from './routes/_authenticated/sucursales'
+import { Route as NCodeRouteImport } from './routes/n/$code'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -84,6 +85,11 @@ const AuthenticatedSucursalesRoute = AuthenticatedSucursalesRouteImport.update({
   path: '/sucursales',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const NCodeRoute = NCodeRouteImport.update({
+  id: '/n/$code',
+  path: '/n/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -97,6 +103,7 @@ export interface FileRoutesByFullPath {
   '/inventario': typeof AuthenticatedInventarioRoute
   '/overview': typeof AuthenticatedOverviewRoute
   '/sucursales': typeof AuthenticatedSucursalesRoute
+  '/n/$code': typeof NCodeRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -110,6 +117,7 @@ export interface FileRoutesByTo {
   '/inventario': typeof AuthenticatedInventarioRoute
   '/overview': typeof AuthenticatedOverviewRoute
   '/sucursales': typeof AuthenticatedSucursalesRoute
+  '/n/$code': typeof NCodeRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -125,6 +133,7 @@ export interface FileRoutesById {
   '/_authenticated/inventario': typeof AuthenticatedInventarioRoute
   '/_authenticated/overview': typeof AuthenticatedOverviewRoute
   '/_authenticated/sucursales': typeof AuthenticatedSucursalesRoute
+  '/n/$code': typeof NCodeRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -140,6 +149,7 @@ export interface FileRouteTypes {
     | '/inventario'
     | '/overview'
     | '/sucursales'
+    | '/n/$code'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -153,6 +163,7 @@ export interface FileRouteTypes {
     | '/inventario'
     | '/overview'
     | '/sucursales'
+    | '/n/$code'
   id:
     | '__root__'
     | '/'
@@ -167,6 +178,7 @@ export interface FileRouteTypes {
     | '/_authenticated/inventario'
     | '/_authenticated/overview'
     | '/_authenticated/sucursales'
+    | '/n/$code'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -174,6 +186,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  NCodeRoute: typeof NCodeRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -262,6 +275,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSucursalesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/n/$code': {
+      id: '/n/$code'
+      path: '/n/$code'
+      fullPath: '/n/$code'
+      preLoaderRoute: typeof NCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -295,6 +315,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  NCodeRoute: NCodeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
