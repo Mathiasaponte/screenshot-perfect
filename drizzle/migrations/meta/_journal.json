@@ -50,6 +50,27 @@
       "when": 1796023432070,
       "tag": "0006_status_changes_only_via_inventory",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796026970694,
+      "tag": "0007_physical_plates_and_lots",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796027200252,
+      "tag": "0008_fix_seven_digit_physical_codes",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796027219353,
+      "tag": "0009_fix_plate_lot_ranges_and_movement_overload",
+      "breakpoints": true
     }
   ]
 }

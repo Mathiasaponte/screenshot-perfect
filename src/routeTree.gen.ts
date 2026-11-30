@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CodeRouteImport } from './routes/$code'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -20,6 +21,7 @@ import { Route as AuthenticatedDispositivosRouteImport } from './routes/_authent
 import { Route as AuthenticatedEstablecimientosRouteImport } from './routes/_authenticated/establecimientos'
 import { Route as AuthenticatedInicioRouteImport } from './routes/_authenticated/inicio'
 import { Route as AuthenticatedInventarioRouteImport } from './routes/_authenticated/inventario'
+import { Route as AuthenticatedLotesRouteImport } from './routes/_authenticated/lotes'
 import { Route as AuthenticatedOverviewRouteImport } from './routes/_authenticated/overview'
 import { Route as AuthenticatedSucursalesRouteImport } from './routes/_authenticated/sucursales'
 import { Route as NCodeRouteImport } from './routes/n/$code'
@@ -27,6 +29,11 @@ import { Route as NCodeRouteImport } from './routes/n/$code'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CodeRoute = CodeRouteImport.update({
+  id: '/$code',
+  path: '/$code',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
@@ -81,6 +88,11 @@ const AuthenticatedInventarioRoute = AuthenticatedInventarioRouteImport.update({
   path: '/inventario',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedLotesRoute = AuthenticatedLotesRouteImport.update({
+  id: '/lotes',
+  path: '/lotes',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedOverviewRoute = AuthenticatedOverviewRouteImport.update({
   id: '/overview',
   path: '/overview',
@@ -99,6 +111,7 @@ const NCodeRoute = NCodeRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/$code': typeof CodeRoute
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
   '/analytics': typeof AuthenticatedAnalyticsRoute
@@ -108,12 +121,14 @@ export interface FileRoutesByFullPath {
   '/establecimientos': typeof AuthenticatedEstablecimientosRoute
   '/inicio': typeof AuthenticatedInicioRoute
   '/inventario': typeof AuthenticatedInventarioRoute
+  '/lotes': typeof AuthenticatedLotesRoute
   '/overview': typeof AuthenticatedOverviewRoute
   '/sucursales': typeof AuthenticatedSucursalesRoute
   '/n/$code': typeof NCodeRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/$code': typeof CodeRoute
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
   '/analytics': typeof AuthenticatedAnalyticsRoute
@@ -123,6 +138,7 @@ export interface FileRoutesByTo {
   '/establecimientos': typeof AuthenticatedEstablecimientosRoute
   '/inicio': typeof AuthenticatedInicioRoute
   '/inventario': typeof AuthenticatedInventarioRoute
+  '/lotes': typeof AuthenticatedLotesRoute
   '/overview': typeof AuthenticatedOverviewRoute
   '/sucursales': typeof AuthenticatedSucursalesRoute
   '/n/$code': typeof NCodeRoute
@@ -131,6 +147,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/$code': typeof CodeRoute
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/analytics': typeof AuthenticatedAnalyticsRoute
@@ -140,6 +157,7 @@ export interface FileRoutesById {
   '/_authenticated/establecimientos': typeof AuthenticatedEstablecimientosRoute
   '/_authenticated/inicio': typeof AuthenticatedInicioRoute
   '/_authenticated/inventario': typeof AuthenticatedInventarioRoute
+  '/_authenticated/lotes': typeof AuthenticatedLotesRoute
   '/_authenticated/overview': typeof AuthenticatedOverviewRoute
   '/_authenticated/sucursales': typeof AuthenticatedSucursalesRoute
   '/n/$code': typeof NCodeRoute
@@ -148,6 +166,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/$code'
     | '/auth'
     | '/reset-password'
     | '/analytics'
@@ -157,12 +176,14 @@ export interface FileRouteTypes {
     | '/establecimientos'
     | '/inicio'
     | '/inventario'
+    | '/lotes'
     | '/overview'
     | '/sucursales'
     | '/n/$code'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/$code'
     | '/auth'
     | '/reset-password'
     | '/analytics'
@@ -172,6 +193,7 @@ export interface FileRouteTypes {
     | '/establecimientos'
     | '/inicio'
     | '/inventario'
+    | '/lotes'
     | '/overview'
     | '/sucursales'
     | '/n/$code'
@@ -179,6 +201,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/$code'
     | '/auth'
     | '/reset-password'
     | '/_authenticated/analytics'
@@ -188,6 +211,7 @@ export interface FileRouteTypes {
     | '/_authenticated/establecimientos'
     | '/_authenticated/inicio'
     | '/_authenticated/inventario'
+    | '/_authenticated/lotes'
     | '/_authenticated/overview'
     | '/_authenticated/sucursales'
     | '/n/$code'
@@ -196,6 +220,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  CodeRoute: typeof CodeRoute
   AuthRoute: typeof AuthRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   NCodeRoute: typeof NCodeRoute
@@ -208,6 +233,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$code': {
+      id: '/$code'
+      path: '/$code'
+      fullPath: '/$code'
+      preLoaderRoute: typeof CodeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated': {
@@ -280,6 +312,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedInventarioRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/lotes': {
+      id: '/_authenticated/lotes'
+      path: '/lotes'
+      fullPath: '/lotes'
+      preLoaderRoute: typeof AuthenticatedLotesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/overview': {
       id: '/_authenticated/overview'
       path: '/overview'
@@ -312,6 +351,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedEstablecimientosRoute: typeof AuthenticatedEstablecimientosRoute
   AuthenticatedInicioRoute: typeof AuthenticatedInicioRoute
   AuthenticatedInventarioRoute: typeof AuthenticatedInventarioRoute
+  AuthenticatedLotesRoute: typeof AuthenticatedLotesRoute
   AuthenticatedOverviewRoute: typeof AuthenticatedOverviewRoute
   AuthenticatedSucursalesRoute: typeof AuthenticatedSucursalesRoute
 }
@@ -324,6 +364,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedEstablecimientosRoute: AuthenticatedEstablecimientosRoute,
   AuthenticatedInicioRoute: AuthenticatedInicioRoute,
   AuthenticatedInventarioRoute: AuthenticatedInventarioRoute,
+  AuthenticatedLotesRoute: AuthenticatedLotesRoute,
   AuthenticatedOverviewRoute: AuthenticatedOverviewRoute,
   AuthenticatedSucursalesRoute: AuthenticatedSucursalesRoute,
 }
@@ -334,6 +375,7 @@ const AuthenticatedRouteRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  CodeRoute: CodeRoute,
   AuthRoute: AuthRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   NCodeRoute: NCodeRoute,

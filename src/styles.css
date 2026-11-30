@@ -83,7 +83,9 @@
 .status-badge::before { content:""; width:5px;height:5px;border-radius:50%;background:currentColor; }
 .status-activo { color:var(--success);background:color-mix(in oklch,var(--success) 10%,transparent); }
 .status-disponible { color:var(--primary);background:color-mix(in oklch,var(--primary) 10%,transparent); }
-.status-mantenimiento { color:var(--warning);background:color-mix(in oklch,var(--warning) 10%,transparent); }
+.status-pendiente,.status-mantenimiento { color:var(--warning);background:color-mix(in oklch,var(--warning) 10%,transparent); }
+.status-inactiva { color:var(--muted-foreground);background:var(--secondary); }
+.status-baja { color:var(--destructive);background:color-mix(in oklch,var(--destructive) 10%,transparent); }
 .empty-state { display:flex; flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:220px;padding:32px;text-align:center; }
 .empty-symbol { padding:12px;color:var(--muted-foreground);background:var(--secondary);border:1px solid var(--border);border-radius:8px;margin-bottom:4px; }
 .field-label { display:flex; flex-direction:column;gap:8px;font-size:12px;color:var(--muted-foreground); }

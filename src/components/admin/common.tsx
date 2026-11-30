@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Inbox, ArrowUpRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-export function Status({status}:{status:string}) { return <span className={`status-badge status-${status}`}>{status.charAt(0).toUpperCase()+status.slice(1)}</span>; }
+export function Status({status}:{status:string}) { const labels:Record<string,string>={activo:'Activo',activa:'Activa',disponible:'Disponible',pendiente:'Pendiente de configuración',inactivo:'Inactivo',inactiva:'Inactiva',baja:'Baja definitiva',mantenimiento:'Mantenimiento'};return <span className={`status-badge status-${status}`}>{labels[status]??status}</span>; }
 export function Empty({title='Sin registros todavía',description='Los nuevos registros aparecerán aquí.',action}:{title?:string;description?:string;action?:ReactNode}){return <div className="empty-state"><div className="empty-symbol"><Inbox size={23}/></div><h3 className="text-sm font-medium">{title}</h3><p className="text-xs text-muted-foreground max-w-sm leading-5">{description}</p>{action}</div>;}
 export function PageHeading({title,description,children}:{title:string;description:string;children?:ReactNode}){return <div className="flex flex-wrap items-center justify-between gap-4 mb-7"><div><div className="flex items-center gap-3"><h1 className="page-title">{title}</h1></div><p className="text-muted-foreground text-xs mt-2 leading-5">{description}</p></div><div className="flex flex-wrap gap-2">{children}</div></div>;}
 export function Section({title,children,action}:{title:string;children:ReactNode;action?:ReactNode}){return <section className="section-frame"><div className="section-heading"><h2>{title}</h2>{action}</div>{children}</section>;}

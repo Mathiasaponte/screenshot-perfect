@@ -34,8 +34,9 @@ use the editor.
 - Store internal roles separately from profiles; only owners may provision staff through privileged server functions after a caller-scoped role check.
 - Use database triggers for immutable destination history, inventory movements and audit records so every write path preserves the same rules.
 - Keep each navigation module in its own protected route and share the administrative shell and record editor.
-- Resolve permanent device links in the public server route /n/$code: privileged read limited to status and destination, event logged server-side; link host comes only from VITE_PUBLIC_LINK_BASE so moving domains never changes the path.
+- Resolve physical plate links in the public server route /$code and preserve legacy /n/$code links: privileged read limited to status and destination, event logged server-side; link host comes only from VITE_PUBLIC_LINK_BASE. Physical codes are immutable strings from 000001 through 9999999 and are never reused.
 - Record inventory movements only through the record_inventory_movement database function, which enforces role and valid state transitions.
+- Reserve physical codes and import plates through database functions that validate the whole operation before writing; lot exports always use the permanent go.nomaa.app URL and imports never overwrite existing plates.
 - INICIO (/inicio) is the home: a full-screen MapLibre map on the keyless OpenFreeMap dark style; old /overview redirects there. Why: real geography without API keys.
 - Map pins come only from devices whose branch has stored coordinates; ambient canvas effects never encode business data. Why: never invent locations or activity.
 - INICIO groups devices into one map point per branch (GeoJSON source with clustering), never offsetting stored coordinates. Why: overlapping pins and fake positions.

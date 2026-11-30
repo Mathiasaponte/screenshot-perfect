@@ -199,22 +199,40 @@ export type Database = {
       }
       device_events: {
         Row: {
+          access_type: string
+          branch_id: string | null
+          business_id: string | null
+          destination_url: string | null
           device_id: string
           event_type: string
           id: string
           occurred_at: string
+          physical_code: string | null
+          user_agent: string
         }
         Insert: {
+          access_type?: string
+          branch_id?: string | null
+          business_id?: string | null
+          destination_url?: string | null
           device_id: string
           event_type: string
           id?: string
           occurred_at?: string
+          physical_code?: string | null
+          user_agent?: string
         }
         Update: {
+          access_type?: string
+          branch_id?: string | null
+          business_id?: string | null
+          destination_url?: string | null
           device_id?: string
           event_type?: string
           id?: string
           occurred_at?: string
+          physical_code?: string | null
+          user_agent?: string
         }
         Relationships: [
           {
@@ -236,7 +254,11 @@ export type Database = {
           installation_location: string
           installed_at: string | null
           internal_code: string
+          lot_id: string | null
+          physical_code: string | null
           public_code: string
+          received_at: string | null
+          retired_at: string | null
           status: string
         }
         Insert: {
@@ -248,7 +270,11 @@ export type Database = {
           installation_location?: string
           installed_at?: string | null
           internal_code?: string
+          lot_id?: string | null
+          physical_code?: string | null
           public_code?: string
+          received_at?: string | null
+          retired_at?: string | null
           status?: string
         }
         Update: {
@@ -260,7 +286,11 @@ export type Database = {
           installation_location?: string
           installed_at?: string | null
           internal_code?: string
+          lot_id?: string | null
+          physical_code?: string | null
           public_code?: string
+          received_at?: string | null
+          retired_at?: string | null
           status?: string
         }
         Relationships: [
@@ -276,6 +306,13 @@ export type Database = {
             columns: ["business_id"]
             isOneToOne: false
             referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "devices_lot_id_fkey"
+            columns: ["lot_id"]
+            isOneToOne: false
+            referencedRelation: "plate_lots"
             referencedColumns: ["id"]
           },
         ]
@@ -317,6 +354,36 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      plate_lots: {
+        Row: {
+          code: string
+          created_at: string
+          created_by: string | null
+          first_code: string
+          id: string
+          last_code: string
+          quantity: number
+        }
+        Insert: {
+          code?: string
+          created_at?: string
+          created_by?: string | null
+          first_code: string
+          id?: string
+          last_code: string
+          quantity: number
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          created_by?: string | null
+          first_code?: string
+          id?: string
+          last_code?: string
+          quantity?: number
+        }
+        Relationships: []
       }
       profiles: {
         Row: {
@@ -367,8 +434,14 @@ export type Database = {
     Functions: {
       dashboard_summary: { Args: { days?: number }; Returns: Json }
       device_activity: { Args: never; Returns: Json }
+      import_plates: {
+        Args: { _codes: string[]; _lot_id?: string; _received?: boolean }
+        Returns: Json
+      }
       is_internal: { Args: never; Returns: boolean }
       is_owner: { Args: never; Returns: boolean }
+      mark_plate_received: { Args: { _device_id: string }; Returns: undefined }
+      normalize_physical_code: { Args: { raw: string }; Returns: string }
       record_inventory_movement: {
         Args: {
           _branch_id?: string
@@ -376,7 +449,16 @@ export type Database = {
           _device_id: string
           _movement: string
           _notes?: string
+          _retire?: boolean
         }
+        Returns: string
+      }
+      register_plate: {
+        Args: { _lot_id?: string; _physical_code: string; _received?: boolean }
+        Returns: string
+      }
+      reserve_plate_lot: {
+        Args: { _quantity: number; _start_code: string }
         Returns: string
       }
     }

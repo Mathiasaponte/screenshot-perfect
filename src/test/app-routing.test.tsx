@@ -14,4 +14,13 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
+
+  it("reserves existing pages while matching physical codes at the root", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    expect(router.matchRoutes("/000001").at(-1)?.routeId).toBe("/$code");
+    expect(router.matchRoutes("/1000000").at(-1)?.routeId).toBe("/$code");
+    expect(router.matchRoutes("/auth").at(-1)?.routeId).toBe("/auth");
+    expect(router.matchRoutes("/dispositivos").at(-1)?.routeId).toBe("/_authenticated/dispositivos");
+    expect(router.matchRoutes("/n/6a4df99f17b94141be77aa70795c434f").at(-1)?.routeId).toBe("/n/$code");
+  });
 });

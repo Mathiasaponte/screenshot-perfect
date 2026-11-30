@@ -239,10 +239,10 @@ export function InicioMap() {
       </div>
       <p className="text-[11px] text-muted-foreground mt-2">{[loc.branch.address, loc.branch.city].filter(Boolean).join(', ') || 'Sin dirección registrada'}</p>
       {device ? <>
-        <div className="mt-4 pt-3 border-t border-border"><div className="text-[10px] tracking-[0.2em] text-muted-foreground">DISPOSITIVO Nº {Number(device.internal_code.replace(/\D/g, '')) || '—'}</div><h2 className="font-mono text-lg mt-1">{device.internal_code}</h2></div>
+        <div className="mt-4 pt-3 border-t border-border"><div className="text-[10px] tracking-[0.2em] text-muted-foreground">PLACA · {device.internal_code}</div><h2 className="font-mono text-lg mt-1">{device.physical_code??device.internal_code}</h2></div>
         <dl className="card-grid">
           <dt>Ubicación</dt><dd>{device.installation_location || '—'}</dd>
-          <dt>Código público</dt><dd className="font-mono break-all">{device.public_code}</dd>
+          <dt>Código físico</dt><dd className="font-mono break-all">{device.physical_code??'Sin asignar'}</dd>
           <dt>Estado</dt><dd><Status status={device.status} /></dd>
           <dt>Destino</dt><dd className="break-all">{dest ? <span className={dest.is_active ? '' : 'text-muted-foreground line-through'}>{dest.destination_url.replace(/^https?:\/\//, '')}</span> : 'Sin destino'}</dd>
           <dt>Tipo de destino</dt><dd>{dest?.destination_type ?? '—'}</dd>
@@ -251,7 +251,7 @@ export function InicioMap() {
           <dt>Última actividad</dt><dd>{timeLabel(activity.data?.last[device.id] ?? null)}</dd>
         </dl>
         <Link to="/dispositivos" className="inicio-link mt-4">Abrir registro completo<ArrowUpRight size={12} /></Link>
-      </> : <ul className="mt-4 pt-3 border-t border-border space-y-1 max-h-72 overflow-y-auto">{[...loc.devices].sort((a, b) => STATUS_ORDER.indexOf(a.status as never) - STATUS_ORDER.indexOf(b.status as never)).map(d => <li key={d.id}><button type="button" className="loc-row" onClick={() => setDeviceId(d.id)}><span className="font-mono flex-1 text-left">{d.internal_code}</span><Status status={d.status} /></button></li>)}</ul>}
+      </> : <ul className="mt-4 pt-3 border-t border-border space-y-1 max-h-72 overflow-y-auto">{[...loc.devices].sort((a, b) => STATUS_ORDER.indexOf(a.status as never) - STATUS_ORDER.indexOf(b.status as never)).map(d => <li key={d.id}><button type="button" className="loc-row" onClick={() => setDeviceId(d.id)}><span className="font-mono flex-1 text-left">{d.physical_code??d.internal_code}</span><Status status={d.status} /></button></li>)}</ul>}
     </aside>}
 
     {ready && geojson.features.length === 0 && !loc && !showList && <div className="inicio-hud inicio-empty">Aún no hay dispositivos con ubicación registrada.</div>}
