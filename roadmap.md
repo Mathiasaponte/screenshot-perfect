@@ -5,5 +5,5 @@
 - [x] Admitir `/CODIGO` y conservar `/n/CODIGO_ANTERIOR`, con eventos y analítica ampliada.
 - [x] Adaptar Placas/Inventario, lotes, exportación e importación CSV sin sobrescribir datos.
 - [x] Añadir y ejecutar pruebas de reglas, base de datos, navegador y enlaces públicos locales.
-- [ ] Verificar go.nomaa.app: pendiente el salto 301 del hosting y confirmar la nueva ruta tras el despliegue.
-- [ ] Entregar reporte de arquitectura, reutilización, cambios, migraciones, pruebas y pendientes.
+- [ ] Servir go.nomaa.app sin salto al dominio principal: DNS, HTTPS y ruta publicada verificados; pendiente que el owner desactive «primary» en nomaa.app.
+- [x] Entregar reporte de arquitectura, reutilización, cambios, migraciones, pruebas y pendientes.
