@@ -8,7 +8,7 @@ BEGIN
  PERFORM set_config('request.jwt.claims',jsonb_build_object('sub',owner_id,'role','authenticated')::text,true);
  IF EXISTS(SELECT 1 FROM public.devices WHERE physical_code='9999899') THEN RAISE EXCEPTION 'FAIL test code occupied'; END IF;
  INSERT INTO public.businesses(name) VALUES('NOMAA access rollback') RETURNING id INTO business;
- INSERT INTO public.devices(internal_code,physical_code,device_type) VALUES('TEST-'||gen_random_uuid()::text,'9999899','NFC + QR') RETURNING id INTO plate;
+ INSERT INTO public.devices(internal_code,physical_code,device_type,received_at) VALUES('TEST-'||gen_random_uuid()::text,'9999899','NFC + QR',now()) RETURNING id INTO plate;
  PERFORM public.record_inventory_movement(plate,'asignacion',business);
  UPDATE public.user_roles SET role='operator' WHERE user_id=operator_id;
  EXECUTE 'SET LOCAL ROLE authenticated';

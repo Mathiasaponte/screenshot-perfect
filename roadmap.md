@@ -1,4 +1,8 @@
 # NOMAA
+- [x] Completar datos de proveedor, costos MXN, fechas, estados y documentación por enlaces de lotes.
+- [x] Completar consultas de inventario e historial con estados y motivo; reingreso definitivo exclusivo del Owner.
+- [x] Añadir Analytics por fechas/establecimiento y evolución diaria, semanal y mensual, sin separar QR/NFC.
+- [x] Verificar permisos, transiciones y agregados en SQL con rollback; módulos y filtros en navegador; 152 pruebas automáticas.
 - [x] Completar modelo operativo: notas de establecimientos, solicitudes e historial contextual de destinos y asignaciones.
 - [x] Integrar solicitudes y trazabilidad en módulos privados existentes, conservando diseño.
 - [x] Probar creación, asignación, devolución, reasignación y cambios de destino en SQL con rollback, permisos y enlaces inmutables.

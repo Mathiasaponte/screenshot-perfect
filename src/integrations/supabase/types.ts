@@ -500,6 +500,7 @@ export type Database = {
           installation_location: string
           installed_at: string | null
           internal_code: string
+          last_movement: string | null
           lot_id: string | null
           physical_code: string | null
           public_code: string
@@ -517,6 +518,7 @@ export type Database = {
           installation_location?: string
           installed_at?: string | null
           internal_code?: string
+          last_movement?: string | null
           lot_id?: string | null
           physical_code?: string | null
           public_code?: string
@@ -533,6 +535,7 @@ export type Database = {
           installation_location?: string
           installed_at?: string | null
           internal_code?: string
+          last_movement?: string | null
           lot_id?: string | null
           physical_code?: string | null
           public_code?: string
@@ -571,7 +574,10 @@ export type Database = {
           device_id: string
           id: string
           movement_type: string
+          new_status: string | null
           notes: string
+          operator_name: string | null
+          previous_status: string | null
           quantity: number
         }
         ComputedFields: never
@@ -581,7 +587,10 @@ export type Database = {
           device_id: string
           id?: string
           movement_type: string
+          new_status?: string | null
           notes?: string
+          operator_name?: string | null
+          previous_status?: string | null
           quantity?: number
         }
         Update: {
@@ -590,7 +599,10 @@ export type Database = {
           device_id?: string
           id?: string
           movement_type?: string
+          new_status?: string | null
           notes?: string
+          operator_name?: string | null
+          previous_status?: string | null
           quantity?: number
         }
         Relationships: [
@@ -606,31 +618,61 @@ export type Database = {
       plate_lots: {
         Row: {
           code: string
+          cost_total: number | null
+          cost_unit: number | null
           created_at: string
           created_by: string | null
+          documentation: NonNullable<Json>
           first_code: string
           id: string
           last_code: string
+          notes: string
+          ordered_on: string | null
+          production_due_on: string | null
           quantity: number
+          received_on: string | null
+          shipped_on: string | null
+          status: string
+          supplier: string
         }
         ComputedFields: never
         Insert: {
           code?: string
+          cost_total?: number | null
+          cost_unit?: never
           created_at?: string
           created_by?: string | null
+          documentation?: NonNullable<Json>
           first_code: string
           id?: string
           last_code: string
+          notes?: string
+          ordered_on?: string | null
+          production_due_on?: string | null
           quantity: number
+          received_on?: string | null
+          shipped_on?: string | null
+          status?: string
+          supplier?: string
         }
         Update: {
           code?: string
+          cost_total?: number | null
+          cost_unit?: never
           created_at?: string
           created_by?: string | null
+          documentation?: NonNullable<Json>
           first_code?: string
           id?: string
           last_code?: string
+          notes?: string
+          ordered_on?: string | null
+          production_due_on?: string | null
           quantity?: number
+          received_on?: string | null
+          shipped_on?: string | null
+          status?: string
+          supplier?: string
         }
         Relationships: []
       }
@@ -683,6 +725,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      analytics_report: {
+        Args: { _business_id?: string; _from: string; _to: string }
+        Returns: Json
+      }
       cancel_change_request: {
         Args: { _request_id: string }
         Returns: undefined
@@ -738,6 +784,20 @@ export type Database = {
       }
       reserve_plate_lot: {
         Args: { _quantity: number; _start_code: string }
+        Returns: string
+      }
+      save_lot_details: {
+        Args: {
+          _cost_total?: number
+          _documentation?: Json
+          _lot_id: string
+          _notes?: string
+          _ordered_on?: string
+          _production_due_on?: string
+          _shipped_on?: string
+          _status?: string
+          _supplier: string
+        }
         Returns: string
       }
     }

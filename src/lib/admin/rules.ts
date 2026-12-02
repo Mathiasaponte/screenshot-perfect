@@ -93,7 +93,7 @@ export const movementSchema = z.object({
   movement: z.enum(movementTypes),
   business_id: z.string().uuid().nullable(),
   branch_id: z.string().uuid().nullable(),
-  notes: z.string().trim().max(500),
+  notes: z.string().trim().min(1, "Registra un motivo.").max(500),
   retire: z.boolean().default(true),
 });
 /** Legacy rule helper retained for compatibility checks. */

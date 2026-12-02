@@ -5,7 +5,7 @@ export const Route = createFileRoute("/admin/_authenticated/lotes")({
   head: () =>
     pageHead(
       "Lotes de fabricación",
-      "Reserva, exportación CSV y recepción de códigos físicos consecutivos para placas NOMAA.",
+      "Lotes NOMAA con proveedor, costos en MXN, fabricación, documentación y recepción de placas con códigos permanentes.",
     ),
   component: Lots,
 });

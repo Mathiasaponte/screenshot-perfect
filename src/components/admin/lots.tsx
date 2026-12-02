@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Layers3, Plus, Download, Upload, PackageCheck, Eye, Loader2 } from "lucide-react";
+import { Layers3, Plus, Download, Upload, PackageCheck, Eye, Loader2, Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,6 +11,8 @@ import { importPlateCodes, markPlateReceived, reservePlateLot } from "@/lib/admi
 import { nextPhysicalCode, plateDisplayState } from "@/lib/admin/rules";
 import { previewPlateCsv, toPlateLotCsv, type PlateCsvPreview } from "@/lib/admin/plates";
 import { PageHeading, Section, Empty, Status, dateLabel } from "./common";
+import { LotEditor } from "./lot-editor";
+import { lotStateLabels } from "@/lib/admin/logistics";
 
 function downloadText(filename: string, content: string, type = "text/csv;charset=utf-8") {
   const url = URL.createObjectURL(new Blob([content], { type }));
@@ -25,10 +27,12 @@ export function Lots() {
   const [reserve, setReserve] = useState(false);
   const [importing, setImporting] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
+  const [editing, setEditing] = useState<string | null>(null);
   const receive = useServerFn(markPlateReceived);
   const qc = useQueryClient();
   const [busyId, setBusyId] = useState("");
   const selectedLot = data.lots.find((l) => l.id === selected);
+  const editingLot = data.lots.find((l) => l.id === editing);
   const selectedDevices = selected
     ? data.devices
         .filter((d) => d.lot_id === selected)
@@ -71,7 +75,7 @@ export function Lots() {
     <>
       <PageHeading
         title="Lotes de fabricación"
-        description="Reserva códigos consecutivos, exporta URLs para el fabricante y registra la recepción física."
+        description="Fabricación, costos y recepción de placas."
       >
         <Button variant="outline" onClick={() => setImporting(true)}>
           <Upload />
@@ -83,7 +87,7 @@ export function Lots() {
         </Button>
       </PageHeading>
       <Section
-        title="Lotes reservados"
+        title="Lotes"
         action={<span className="text-[10px] text-muted-foreground">{data.lots.length} lotes</span>}
       >
         {data.lots.length ? (
@@ -92,10 +96,14 @@ export function Lots() {
               <thead>
                 <tr>
                   <th>Lote</th>
+                  <th>Proveedor</th>
                   <th>Rango</th>
                   <th>Cantidad</th>
                   <th>Recibidas</th>
                   <th>Reserva</th>
+                  <th>Costo MXN</th>
+                  <th>Unitario MXN</th>
+                  <th>Estado</th>
                   <th className="text-right">Acciones</th>
                 </tr>
               </thead>
@@ -105,6 +113,7 @@ export function Lots() {
                   return (
                     <tr key={lot.id}>
                       <td className="font-mono text-primary">{lot.code}</td>
+                      <td>{lot.supplier || "—"}</td>
                       <td className="font-mono">
                         {lot.first_code} – {lot.last_code}
                       </td>
@@ -113,8 +122,30 @@ export function Lots() {
                         {devices.filter((d) => d.received_at).length} / {lot.quantity}
                       </td>
                       <td className="text-muted-foreground">{dateLabel(lot.created_at)}</td>
+                      <td className="font-mono">
+                        {lot.cost_total?.toLocaleString("es-MX", { minimumFractionDigits: 2 }) ??
+                          "—"}
+                      </td>
+                      <td className="font-mono">
+                        {lot.cost_unit?.toLocaleString("es-MX", { maximumFractionDigits: 4 }) ??
+                          "—"}
+                      </td>
+                      <td>
+                        <span className="status-badge">
+                          {lotStateLabels[lot.status as keyof typeof lotStateLabels] ?? lot.status}
+                        </span>
+                      </td>
                       <td>
                         <div className="flex justify-end gap-1">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            title="Editar lote"
+                            aria-label={`Editar ${lot.code}`}
+                            onClick={() => setEditing(lot.id)}
+                          >
+                            <Pencil />
+                          </Button>
                           <Button
                             variant="ghost"
                             size="icon"
@@ -154,6 +185,39 @@ export function Lots() {
               </Button>
             }
           >
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 p-4 text-xs border-b border-border">
+              {[
+                ["Pedido", selectedLot.ordered_on],
+                ["Producción estimada", selectedLot.production_due_on],
+                ["Envío", selectedLot.shipped_on],
+                ["Recepción (UTC)", selectedLot.received_on],
+              ].map(([label, value]) => (
+                <div key={label}>
+                  <p className="text-muted-foreground mb-1">{label}</p>
+                  <p>{value ? dateLabel(`${value}T12:00:00`) : "—"}</p>
+                </div>
+              ))}
+              {selectedLot.notes && (
+                <p className="sm:col-span-2 lg:col-span-4 whitespace-pre-wrap break-words">
+                  {selectedLot.notes}
+                </p>
+              )}
+              {Array.isArray(selectedLot.documentation) &&
+                selectedLot.documentation
+                  .filter((d): d is string => typeof d === "string")
+                  .map((url) => (
+                    <Button
+                      key={url}
+                      variant="link"
+                      asChild
+                      className="justify-start h-auto p-0 min-w-0"
+                    >
+                      <a href={url} target="_blank" rel="noopener noreferrer" className="truncate">
+                        {url}
+                      </a>
+                    </Button>
+                  ))}
+            </div>
             <div className="overflow-x-auto max-h-[520px] overflow-y-auto">
               <table className="data-table">
                 <thead>
@@ -206,6 +270,13 @@ export function Lots() {
       )}
       {reserve && <ReserveDialog onClose={() => setReserve(false)} onCreated={setSelected} />}{" "}
       {importing && <ImportDialog onClose={() => setImporting(false)} />}
+      {editingLot && (
+        <LotEditor
+          lot={editingLot}
+          received={data.devices.filter((d) => d.lot_id === editing && d.received_at).length}
+          onClose={() => setEditing(null)}
+        />
+      )}
     </>
   );
 }

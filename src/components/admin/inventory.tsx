@@ -1,7 +1,17 @@
-import { useState, type FormEvent } from "react";
+import { useState, Suspense, type FormEvent } from "react";
 import { useSuspenseQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Package, Cpu, Wrench, CheckCircle2, ArrowLeftRight, Loader2 } from "lucide-react";
+import {
+  Package,
+  Cpu,
+  Wrench,
+  CheckCircle2,
+  ArrowLeftRight,
+  Loader2,
+  ShieldCheck,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,61 +24,95 @@ import {
   movementTypes,
   plateDisplayState,
 } from "@/lib/admin/rules";
+import { inventoryFilters, inventoryMatches, type InventoryFilter } from "@/lib/admin/logistics";
+import { canAdmin } from "@/lib/admin/permissions";
+import { InventoryHistory, PlateReentryDialog } from "./inventory-history";
 import { PageHeading, Stat, Section, Empty, Status, dateLabel } from "./common";
 type Movement = (typeof movementTypes)[number];
-const label = (t: string) =>
-  movementLabels[t as Movement] ?? t.charAt(0).toUpperCase() + t.slice(1);
 export function Inventory() {
   const { data } = useSuspenseQuery(workspaceOptions());
-  const s = data.summary;
   const [open, setOpen] = useState(false);
-  const stock = data.devices.filter(
-    (d) => d.status === "disponible" && !d.business_id && !d.retired_at,
+  const [reentry, setReentry] = useState<string | null>(null);
+  const [filter, setFilter] = useState<InventoryFilter>("todos");
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(0);
+  const owner = canAdmin(data.roles.find((r) => r.user_id === data.userId)?.role, "reinstatePlate");
+  const stock = data.devices.filter((d) => inventoryMatches(d, "disponible"));
+  const rows = data.devices.filter(
+    (d) =>
+      inventoryMatches(d, filter) &&
+      `${d.physical_code ?? ""} ${d.internal_code} ${data.businesses.find((b) => b.id === d.business_id)?.name ?? ""}`
+        .toLowerCase()
+        .includes(search.toLowerCase()),
   );
+  const selected = data.devices.find((d) => d.id === reentry);
   return (
     <>
-      <PageHeading
-        title="Inventario"
-        description="Recepción, disponibilidad y trazabilidad de cada placa."
-      >
+      <PageHeading title="Inventario" description="Existencias, estados e historial de placas.">
         <Button size="sm" onClick={() => setOpen(true)} disabled={!data.devices.length}>
           <ArrowLeftRight />
           Registrar movimiento
         </Button>
       </PageHeading>
-      <div className="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
         <Stat
           label="Total de placas"
-          value={s.devices}
+          value={data.devices.length}
           icon={<Package size={17} />}
           note="Códigos registrados y reservados"
         />
         <Stat
-          label="En almacén"
+          label="Disponibles"
           value={stock.length}
           icon={<CheckCircle2 size={17} />}
-          note="Disponibles sin asignar"
+          note="Recibidas y sin asignar"
         />
         <Stat
           label="Activas"
-          value={s.active}
+          value={data.devices.filter((d) => inventoryMatches(d, "activa")).length}
           icon={<Cpu size={17} />}
-          note="Instaladas y con destino"
+          note="En operación"
         />
         <Stat
           label="En mantenimiento"
-          value={s.maintenance}
+          value={data.devices.filter((d) => inventoryMatches(d, "mantenimiento")).length}
           icon={<Wrench size={17} />}
           note="Pendientes de revisión"
         />
       </div>
+      <div className="flex flex-wrap gap-3 mb-4">
+        <Input
+          className="sm:max-w-64"
+          aria-label="Buscar placa de inventario"
+          placeholder="Buscar placa o establecimiento"
+          value={search}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setPage(0);
+          }}
+        />
+        <select
+          aria-label="Estado del inventario"
+          className="select-input sm:!w-auto"
+          value={filter}
+          onChange={(e) => {
+            setFilter(e.target.value as InventoryFilter);
+            setPage(0);
+          }}
+        >
+          {Object.entries(inventoryFilters).map(([key, label]) => (
+            <option key={key} value={key}>
+              {label} (
+              {data.devices.filter((d) => inventoryMatches(d, key as InventoryFilter)).length})
+            </option>
+          ))}
+        </select>
+      </div>
       <Section
-        title="Existencias disponibles"
-        action={
-          <span className="text-[10px] text-muted-foreground">{stock.length} en almacén</span>
-        }
+        title={inventoryFilters[filter]}
+        action={<span className="text-[10px] text-muted-foreground">{rows.length} placas</span>}
       >
-        {stock.length ? (
+        {rows.length ? (
           <div className="overflow-x-auto">
             <table className="data-table">
               <thead>
@@ -76,11 +120,14 @@ export function Inventory() {
                   <th>Placa</th>
                   <th>Hardware</th>
                   <th>Estado</th>
-                  <th>Registro</th>
+                  <th>Establecimiento</th>
+                  <th>Último movimiento</th>
+                  <th>Recepción</th>
+                  {owner && <th>Acción</th>}
                 </tr>
               </thead>
               <tbody>
-                {stock.map((d) => (
+                {rows.slice(page * 50, (page + 1) * 50).map((d) => (
                   <tr key={d.id}>
                     <td className="font-mono text-primary">{d.physical_code ?? d.internal_code}</td>
                     <td>{d.device_type}</td>
@@ -92,7 +139,25 @@ export function Inventory() {
                         )}
                       />
                     </td>
-                    <td className="text-muted-foreground">{dateLabel(d.created_at)}</td>
+                    <td>
+                      {data.businesses.find((b) => b.id === d.business_id)?.name ?? "Sin asignar"}
+                    </td>
+                    <td>
+                      {d.last_movement
+                        ? (movementLabels[d.last_movement as Movement] ?? d.last_movement)
+                        : "—"}
+                    </td>
+                    <td className="text-muted-foreground">{dateLabel(d.received_at)}</td>
+                    {owner && (
+                      <td>
+                        {d.retired_at && (
+                          <Button variant="outline" size="sm" onClick={() => setReentry(d.id)}>
+                            <ShieldCheck />
+                            Autorizar reingreso
+                          </Button>
+                        )}
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>
@@ -100,56 +165,55 @@ export function Inventory() {
           </div>
         ) : (
           <Empty
-            title="Sin existencias en almacén"
-            description="Las placas disponibles y sin asignar aparecerán aquí."
+            title="Sin placas en esta selección"
+            description="No hay registros que coincidan con los filtros."
           />
         )}
+        <div className="flex items-center justify-between gap-3 p-4 text-xs text-muted-foreground">
+          <span>
+            {rows.length
+              ? `${page * 50 + 1}–${Math.min((page + 1) * 50, rows.length)} de ${rows.length}`
+              : "0 placas"}
+          </span>
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              size="icon"
+              aria-label="Placas anteriores"
+              disabled={!page}
+              onClick={() => setPage(page - 1)}
+            >
+              <ChevronLeft />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              aria-label="Placas siguientes"
+              disabled={(page + 1) * 50 >= rows.length}
+              onClick={() => setPage(page + 1)}
+            >
+              <ChevronRight />
+            </Button>
+          </div>
+        </div>
       </Section>
       <div className="h-6" />
-      <Section
-        title="Historial de movimientos"
-        action={<span className="text-[10px] text-muted-foreground">Últimos 100 movimientos</span>}
-      >
-        {data.movements.length ? (
-          <div className="overflow-x-auto">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>Placa</th>
-                  <th>Movimiento</th>
-                  <th>Notas</th>
-                  <th>Usuario</th>
-                  <th>Fecha</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.movements.map((m) => (
-                  <tr key={m.id}>
-                    <td className="font-mono text-primary">
-                      {(() => {
-                        const d = data.devices.find((d) => d.id === m.device_id);
-                        return d?.physical_code ?? d?.internal_code ?? "—";
-                      })()}
-                    </td>
-                    <td>{label(m.movement_type)}</td>
-                    <td className="text-muted-foreground">{m.notes || "Registro de placa"}</td>
-                    <td className="text-muted-foreground">
-                      {data.profiles.find((p) => p.id === m.created_by)?.full_name || "—"}
-                    </td>
-                    <td className="text-muted-foreground">{dateLabel(m.created_at)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+      <Suspense
+        fallback={
+          <div className="min-h-32 flex items-center justify-center">
+            <Loader2
+              className="animate-spin text-muted-foreground"
+              aria-label="Cargando movimientos"
+            />
           </div>
-        ) : (
-          <Empty
-            title="Sin movimientos de inventario"
-            description="Las altas y los cambios de estado quedarán registrados aquí."
-          />
-        )}
-      </Section>
-      {open && <MovementDialog onClose={() => setOpen(false)} />}
+        }
+      >
+        <InventoryHistory workspace={data} />
+      </Suspense>
+      {open && <MovementDialog onClose={() => setOpen(false)} />}{" "}
+      {owner && selected && (
+        <PlateReentryDialog device={selected} onClose={() => setReentry(null)} />
+      )}
     </>
   );
 }
@@ -170,8 +234,14 @@ function MovementDialog({ onClose }: { onClose: () => void }) {
         hasDestination,
       )
     : [];
+  const availableOptions =
+    device && !device.received_at && !device.retired_at
+      ? (["entrada", "salida"] as Movement[])
+      : options;
   const [movement, setMovement] = useState<Movement | "">("");
-  const current = options.includes(movement as Movement) ? (movement as Movement) : options[0];
+  const current = availableOptions.includes(movement as Movement)
+    ? (movement as Movement)
+    : availableOptions[0];
   const [businessId, setBusinessId] = useState("");
   const [branchId, setBranchId] = useState("");
   const [notes, setNotes] = useState("");
@@ -184,6 +254,7 @@ function MovementDialog({ onClose }: { onClose: () => void }) {
     onSuccess: async () => {
       await qc.invalidateQueries({ queryKey: ["workspace"] });
       await qc.invalidateQueries({ queryKey: ["plateTrace"] });
+      await qc.invalidateQueries({ queryKey: ["inventoryHistory"] });
       toast.success("Movimiento registrado");
       onClose();
     },
@@ -218,9 +289,7 @@ function MovementDialog({ onClose }: { onClose: () => void }) {
     >
       <DialogContent>
         <DialogTitle>Registrar movimiento</DialogTitle>
-        <DialogDescription>
-          La activación exige negocio y destino. Una baja definitiva no se puede deshacer.
-        </DialogDescription>
+        <DialogDescription>Estado actual: {device?.status ?? "—"}</DialogDescription>
         <form onSubmit={submit} className="space-y-4">
           <label className="field-label">
             Placa
@@ -243,16 +312,16 @@ function MovementDialog({ onClose }: { onClose: () => void }) {
               className="select-input"
               value={current ?? ""}
               onChange={(e) => setMovement(e.target.value as Movement)}
-              disabled={!options.length}
+              disabled={!availableOptions.length}
             >
-              {options.map((o) => (
+              {availableOptions.map((o) => (
                 <option key={o} value={o}>
                   {movementLabels[o]}
                 </option>
               ))}
             </select>
           </label>
-          {!options.length && (
+          {!availableOptions.length && (
             <p className="text-xs text-muted-foreground">
               No hay movimientos disponibles. Configura un destino o revisa si la placa está dada de
               baja.
@@ -317,8 +386,14 @@ function MovementDialog({ onClose }: { onClose: () => void }) {
             </label>
           )}
           <label className="field-label">
-            Notas
-            <Input value={notes} maxLength={500} onChange={(e) => setNotes(e.target.value)} />
+            Motivo
+            <Input
+              required
+              minLength={1}
+              value={notes}
+              maxLength={500}
+              onChange={(e) => setNotes(e.target.value)}
+            />
           </label>
           {error && (
             <p role="alert" className="text-destructive text-xs">

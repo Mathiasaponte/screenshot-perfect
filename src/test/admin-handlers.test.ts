@@ -60,6 +60,10 @@ import {
   createChangeRequest,
   cancelChangeRequest,
   getPlateTrace,
+  getAnalyticsReport,
+  getInventoryHistory,
+  saveLotDetails,
+  reinstatePlate,
 } from "@/lib/admin/admin.functions";
 
 const uuid = "11111111-1111-4111-8111-111111111111";
@@ -116,7 +120,7 @@ const endpoints = [
           movement: "salida",
           business_id: null,
           branch_id: null,
-          notes: "",
+          notes: "Motivo de prueba",
           retire: false,
         },
       }),
@@ -143,6 +147,35 @@ const endpoints = [
   ],
   ["cancelChangeRequest", () => cancelChangeRequest({ data: { request_id: uuid } })],
   ["getPlateTrace", () => getPlateTrace({ data: { device_id: uuid, page: 0 } })],
+  ["getInventoryHistory", () => getInventoryHistory({ data: { page: 0, device_id: null } })],
+  [
+    "getAnalyticsReport",
+    () => getAnalyticsReport({ data: { from: "2026-12-01", to: "2026-12-02", business_id: null } }),
+  ],
+  [
+    "saveLotDetails",
+    () =>
+      saveLotDetails({
+        data: {
+          lot_id: uuid,
+          supplier: "Proveedor",
+          cost_total: null,
+          ordered_on: null,
+          production_due_on: null,
+          shipped_on: null,
+          status: "reservado",
+          notes: "",
+          documentation: [],
+        },
+      }),
+  ],
+  [
+    "reinstatePlate",
+    () =>
+      reinstatePlate({
+        data: { device_id: uuid, reason: "Inspección autorizada", authorize: true },
+      }),
+  ],
 ] as const;
 
 beforeEach(() => {
@@ -164,6 +197,23 @@ beforeEach(() => {
       };
     if (name === "is_owner") return { data: harness.role === "owner", error: null };
     if (name === "device_activity") return { data: { latest: null, devices: [] }, error: null };
+    if (name === "analytics_report")
+      return {
+        data: {
+          total: 0,
+          period: 0,
+          latest: null,
+          no_activity: 0,
+          daily: [],
+          weekly: [],
+          monthly: [],
+          by_device: [],
+          by_business: [],
+          by_branch: [],
+          by_lot: [],
+        },
+        error: null,
+      };
     if (name === "dashboard_summary")
       return {
         data: {
@@ -272,7 +322,9 @@ describe("Role-specific handler access", () => {
     expect(profiles?.eq).not.toHaveBeenCalled();
     expect(roles?.eq).not.toHaveBeenCalled();
   });
-  for (const [name, call] of endpoints.filter(([name]) => name !== "createStaff")) {
+  for (const [name, call] of endpoints.filter(
+    ([name]) => name !== "createStaff" && name !== "reinstatePlate",
+  )) {
     for (const role of ["owner", "operator"]) {
       it(`${role} can use daily endpoint ${name}`, async () => {
         harness.role = role;
@@ -296,6 +348,59 @@ describe("Role-specific handler access", () => {
   it("denies Operator account creation before privileged access", async () => {
     await expect(createStaff({ data: staff })).rejects.toThrow("Solo el owner");
     expect(harness.createUser).not.toHaveBeenCalled();
+  });
+  it("denies Operator special reentry before any movement", async () => {
+    await expect(
+      reinstatePlate({ data: { device_id: uuid, reason: "Inspección", authorize: true } }),
+    ).rejects.toThrow("Solo el Owner");
+    expect(harness.rpc.mock.calls.map((a) => a[0])).toEqual(["is_internal", "is_owner"]);
+  });
+  it("sends Owner authorization and reason to the same inventory RPC", async () => {
+    harness.role = "owner";
+    await reinstatePlate({
+      data: { device_id: uuid, reason: "Inspección autorizada", authorize: true },
+    });
+    expect(harness.rpc).toHaveBeenLastCalledWith("record_inventory_movement", {
+      _device_id: uuid,
+      _movement: "entrada",
+      _notes: "Inspección autorizada",
+      _retire: false,
+    });
+  });
+  it("paginates and filters complete movement history", async () => {
+    await getInventoryHistory({ data: { page: 3, device_id: uuid } });
+    expect(queries.get("inventory_movements")?.range).toHaveBeenCalledWith(150, 199);
+    expect(queries.get("inventory_movements")?.eq).toHaveBeenCalledWith("device_id", uuid);
+  });
+  it("forwards analytics dates and historical establishment filter", async () => {
+    await getAnalyticsReport({ data: { from: "2026-11-01", to: "2026-12-02", business_id: uuid } });
+    expect(harness.rpc).toHaveBeenLastCalledWith("analytics_report", {
+      _from: "2026-11-01",
+      _to: "2026-12-02",
+      _business_id: uuid,
+    });
+  });
+  it("omits unknown lot fields rather than inventing a cost or date", async () => {
+    await saveLotDetails({
+      data: {
+        lot_id: uuid,
+        supplier: "Proveedor",
+        cost_total: null,
+        ordered_on: null,
+        production_due_on: null,
+        shipped_on: null,
+        status: "reservado",
+        notes: "",
+        documentation: [],
+      },
+    });
+    expect(harness.rpc).toHaveBeenLastCalledWith("save_lot_details", {
+      _lot_id: uuid,
+      _supplier: "Proveedor",
+      _status: "reservado",
+      _notes: "",
+      _documentation: [],
+    });
   });
   it("rejects Owner creation even when the caller is Owner", async () => {
     harness.role = "owner";

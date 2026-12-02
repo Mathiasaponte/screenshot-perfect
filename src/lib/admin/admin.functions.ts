@@ -12,6 +12,13 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { staffSchema } from "./permissions";
 import { requestSchema, traceSchema } from "./operations";
+import {
+  analyticsFiltersSchema,
+  analyticsReportSchema,
+  inventoryHistorySchema,
+  lotDetailsSchema,
+  reinstateSchema,
+} from "./logistics";
 
 async function assertInternal(supabase: SupabaseClient<Database>) {
   const { data: allowed, error } = await supabase.rpc("is_internal");
@@ -376,4 +383,71 @@ export const getPlateTrace = createServerFn({ method: "POST" })
       assignmentCount: assignments.count ?? 0,
       historyCount: history.count ?? 0,
     };
+  });
+
+export const saveLotDetails = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(lotDetailsSchema)
+  .handler(async ({ data, context }) => {
+    await assertInternal(context.supabase);
+    const r = await context.supabase.rpc("save_lot_details", {
+      _lot_id: data.lot_id,
+      _supplier: data.supplier,
+      ...(data.cost_total !== null ? { _cost_total: data.cost_total } : {}),
+      ...(data.ordered_on ? { _ordered_on: data.ordered_on } : {}),
+      ...(data.production_due_on ? { _production_due_on: data.production_due_on } : {}),
+      ...(data.shipped_on ? { _shipped_on: data.shipped_on } : {}),
+      _status: data.status,
+      _notes: data.notes,
+      _documentation: data.documentation,
+    });
+    if (r.error) throw new Error(r.error.message);
+    return { id: r.data };
+  });
+
+export const reinstatePlate = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(reinstateSchema)
+  .handler(async ({ data, context }) => {
+    await assertInternal(context.supabase);
+    const owner = await context.supabase.rpc("is_owner");
+    if (owner.error || !owner.data)
+      throw new Error("Solo el Owner puede autorizar el reingreso de una baja definitiva.");
+    const r = await context.supabase.rpc("record_inventory_movement", {
+      _device_id: data.device_id,
+      _movement: "entrada",
+      _notes: data.reason,
+      _retire: false,
+    });
+    if (r.error) throw new Error(r.error.message);
+    return { id: r.data };
+  });
+
+export const getInventoryHistory = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(inventoryHistorySchema)
+  .handler(async ({ data, context }) => {
+    await assertInternal(context.supabase);
+    let query = context.supabase.from("inventory_movements").select("*", { count: "exact" });
+    if (data.device_id) query = query.eq("device_id", data.device_id);
+    const r = await query
+      .order("created_at", { ascending: false })
+      .order("id")
+      .range(data.page * 50, data.page * 50 + 49);
+    if (r.error) throw new Error(r.error.message);
+    return { movements: r.data ?? [], count: r.count ?? 0 };
+  });
+
+export const getAnalyticsReport = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(analyticsFiltersSchema)
+  .handler(async ({ data, context }) => {
+    await assertInternal(context.supabase);
+    const r = await context.supabase.rpc("analytics_report", {
+      _from: data.from,
+      _to: data.to,
+      ...(data.business_id ? { _business_id: data.business_id } : {}),
+    });
+    if (r.error) throw new Error(r.error.message);
+    return analyticsReportSchema.parse(r.data);
   });

@@ -1,7 +1,8 @@
 import { z } from "zod";
 
 export type InternalRole = "owner" | "operator";
-export type AdminPermission = "operation" | "ownProfile" | "manageStaff" | "criticalSettings";
+export type AdminPermission =
+  "operation" | "ownProfile" | "manageStaff" | "criticalSettings" | "reinstatePlate";
 
 export function canAdmin(role: string | null | undefined, permission: AdminPermission): boolean {
   if (role !== "owner" && role !== "operator") return false;

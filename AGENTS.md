@@ -46,6 +46,6 @@ use the editor.
 - Map pins come only from devices whose branch has stored coordinates; ambient canvas effects never encode business data. Why: never invent locations or activity.
 - INICIO groups devices into one map point per branch (GeoJSON source with clustering), never offsetting stored coordinates. Why: overlapping pins and fake positions.
 - Per-device redirect activity comes from the device_activity() SQL aggregate, not row scans. Why: correct at any event volume.
-- Direct status edits map to valid inventory movement types in track_device(); written-off devices re-enter only via 'entrada'. Why: inventory history must use movement types only.
+- Permanently retired plates re-enter only through record_inventory_movement with explicit Owner authorization and a reason. Why: normal daily operations must not reverse a permanent retirement.
 - Device status changes only inside record_inventory_movement (app.explicit_movement flag); triggers reject other status updates and non-'disponible' inserts. Why: inventory history must cover every state change.
 - Brand: NOMAA is the product name everywhere; Aponte's Tech appears only as 'Powered by Aponte's Tech' / operator. Links never use the browser origin: VITE_PUBLIC_LINK_BASE (.env.production) or the productionLinkBase constant, and QR export is blocked unless it equals https://go.nomaa.app. Why: brand architecture chosen by owner.

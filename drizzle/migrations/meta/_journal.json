@@ -92,6 +92,34 @@
       "when": 1796173533654,
       "tag": "0012_tighten_operating_history_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796173870708,
+      "tag": "0013_lot_tracking_inventory_context",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796173928601,
+      "tag": "0014_filtered_access_analytics",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1796173994218,
+      "tag": "0015_optional_lot_fields_and_reentry_receipt",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796174261679,
+      "tag": "0016_harden_reentry_and_latest_activity",
+      "breakpoints": true
     }
   ]
 }
