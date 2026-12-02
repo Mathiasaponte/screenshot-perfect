@@ -85,6 +85,13 @@
       "when": 1796172740359,
       "tag": "0011_operating_assignments_and_change_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796173533654,
+      "tag": "0012_tighten_operating_history_grants",
+      "breakpoints": true
     }
   ]
 }

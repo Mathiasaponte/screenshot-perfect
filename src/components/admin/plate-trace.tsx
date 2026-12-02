@@ -122,7 +122,9 @@ function TraceRows({
                 <ArrowRight size={13} className="shrink-0 mt-0.5" />
               </div>
               <p className="text-primary break-all">{h.new_url}</p>
-              <p>Operador: {h.operator_name || "No registrado"}</p>
+              <p className="break-words">
+                Operador: {h.operator_name || h.changed_by || "No registrado"}
+              </p>
               <p className="text-muted-foreground">
                 Solicitante: {h.requested_by || "No registrado"} ·{" "}
                 {h.channel
