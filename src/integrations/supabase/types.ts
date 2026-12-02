@@ -22,8 +22,9 @@ export type Database = {
           entity_id: string | null
           entity_type: string
           id: string
-          metadata: Json
+          metadata: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id?: string | null
@@ -31,7 +32,7 @@ export type Database = {
           entity_id?: string | null
           entity_type: string
           id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
         }
         Update: {
           action?: string
@@ -40,7 +41,7 @@ export type Database = {
           entity_id?: string | null
           entity_type?: string
           id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -58,6 +59,7 @@ export type Database = {
           state: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           address?: string
           business_id: string
@@ -105,6 +107,7 @@ export type Database = {
           phone: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           category?: string
           contact_name?: string
@@ -136,6 +139,7 @@ export type Database = {
           new_url: string
           previous_url: string | null
         }
+        ComputedFields: never
         Insert: {
           changed_by?: string | null
           created_at?: string
@@ -171,6 +175,7 @@ export type Database = {
           is_active: boolean
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           destination_type?: string
           destination_url: string
@@ -210,6 +215,7 @@ export type Database = {
           physical_code: string | null
           user_agent: string
         }
+        ComputedFields: never
         Insert: {
           access_type?: string
           branch_id?: string | null
@@ -261,6 +267,7 @@ export type Database = {
           retired_at: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           branch_id?: string | null
           business_id?: string | null
@@ -327,6 +334,7 @@ export type Database = {
           notes: string
           quantity: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -365,6 +373,7 @@ export type Database = {
           last_code: string
           quantity: number
         }
+        ComputedFields: never
         Insert: {
           code?: string
           created_at?: string
@@ -391,21 +400,22 @@ export type Database = {
           email: string
           full_name: string
           id: string
-          preferences: Json
+          preferences: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string
           full_name?: string
           id: string
-          preferences?: Json
+          preferences?: NonNullable<Json>
         }
         Update: {
           created_at?: string
           email?: string
           full_name?: string
           id?: string
-          preferences?: Json
+          preferences?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -415,6 +425,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -433,15 +444,16 @@ export type Database = {
     }
     Functions: {
       dashboard_summary: { Args: { days?: number }; Returns: Json }
-      device_activity: { Args: never; Returns: Json }
+      device_activity: { Args: Record<PropertyKey, never>; Returns: Json }
       import_plates: {
         Args: { _codes: string[]; _lot_id?: string; _received?: boolean }
         Returns: Json
       }
-      is_internal: { Args: never; Returns: boolean }
-      is_owner: { Args: never; Returns: boolean }
+      is_internal: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_owner: { Args: Record<PropertyKey, never>; Returns: boolean }
       mark_plate_received: { Args: { _device_id: string }; Returns: undefined }
       normalize_physical_code: { Args: { raw: string }; Returns: string }
+      provision_operator: { Args: { _user_id: string }; Returns: string }
       record_inventory_movement: {
         Args: {
           _branch_id?: string

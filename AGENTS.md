@@ -31,7 +31,8 @@ use the editor.
 
 ## Application architecture
 - Keep operational mutations in authenticated TanStack server functions using the caller-scoped client; RLS and database triggers enforce private access and permanent device identifiers.
-- Store internal roles separately from profiles; only owners may provision staff through privileged server functions after a caller-scoped role check.
+- Store roles separately from profiles; every administrative handler checks internal membership, and only Owner provisions Operator via a caller-scoped RPC after privileged account creation. Why: direct RPC calls and UI actions must share authorization and atomic role auditing.
+- Keep role permissions in the browser-safe permissions module; enforce them independently in server handlers and RLS, with Operator limited to their own profile and no staff management. Why: hidden controls alone do not protect data.
 - Use database triggers for immutable destination history, inventory movements and audit records so every write path preserves the same rules.
 - Keep each navigation module in its own protected route and share the administrative shell and record editor.
 - Resolve physical plate links in the public server route /$code and preserve legacy /n/$code links: privileged read limited to status and destination, event logged server-side; link host comes only from VITE_PUBLIC_LINK_BASE. Physical codes are immutable strings from 000001 through 9999999 and are never reused.

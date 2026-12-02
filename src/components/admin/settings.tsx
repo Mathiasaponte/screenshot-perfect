@@ -10,11 +10,12 @@ import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { workspaceOptions } from "@/lib/admin/query";
 import { saveProfile, createStaff } from "@/lib/admin/admin.functions";
+import { canAdmin } from "@/lib/admin/permissions";
 import { PageHeading, Section } from "./common";
 export function Settings() {
   const { data } = useSuspenseQuery(workspaceOptions());
   const profile = data.profiles.find((p) => p.id === data.userId);
-  const owner = data.roles.some((r) => r.user_id === data.userId && r.role === "owner");
+  const owner = canAdmin(data.roles.find((r) => r.user_id === data.userId)?.role, "manageStaff");
   const [name, setName] = useState(profile?.full_name || "");
   const preferences = profile?.preferences;
   const [digest, setDigest] = useState(
@@ -55,7 +56,7 @@ export function Settings() {
           email: String(form.get("email")),
           full_name: String(form.get("full_name")),
           password: String(form.get("password")),
-          role: form.get("role") === "owner" ? "owner" : "operator",
+          role: "operator",
         },
       });
       await query.invalidateQueries({ queryKey: ["workspace"] });
@@ -127,48 +128,50 @@ export function Settings() {
           </dl>
         </Section>
       </div>
-      <Section
-        title="Usuarios internos"
-        action={
-          owner ? (
-            <Button size="sm" onClick={() => setStaff(true)}>
-              <Plus />
-              Nuevo usuario
-            </Button>
-          ) : (
-            <span className="text-[10px] text-muted-foreground">Gestionado por el owner</span>
-          )
-        }
-      >
-        <div className="overflow-x-auto">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>Nombre</th>
-                <th>Correo</th>
-                <th>Permisos</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.profiles
-                .filter((p) => data.roles.some((r) => r.user_id === p.id))
-                .map((p) => (
-                  <tr key={p.id}>
-                    <td>{p.full_name || "Sin nombre"}</td>
-                    <td className="text-muted-foreground">{p.email}</td>
-                    <td className="capitalize">
-                      {data.roles
-                        .filter((r) => r.user_id === p.id)
-                        .map((r) => r.role)
-                        .join(", ")}
-                    </td>
-                  </tr>
-                ))}
-            </tbody>
-          </table>
-        </div>
-      </Section>
-      {staff && (
+      {owner && (
+        <Section
+          title="Usuarios internos"
+          action={
+            owner ? (
+              <Button size="sm" onClick={() => setStaff(true)}>
+                <Plus />
+                Nuevo usuario
+              </Button>
+            ) : (
+              <span className="text-[10px] text-muted-foreground">Gestionado por el owner</span>
+            )
+          }
+        >
+          <div className="overflow-x-auto">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>Nombre</th>
+                  <th>Correo</th>
+                  <th>Permisos</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.profiles
+                  .filter((p) => data.roles.some((r) => r.user_id === p.id))
+                  .map((p) => (
+                    <tr key={p.id}>
+                      <td>{p.full_name || "Sin nombre"}</td>
+                      <td className="text-muted-foreground">{p.email}</td>
+                      <td className="capitalize">
+                        {data.roles
+                          .filter((r) => r.user_id === p.id)
+                          .map((r) => r.role)
+                          .join(", ")}
+                      </td>
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
+          </div>
+        </Section>
+      )}
+      {staff && owner && (
         <Dialog
           open
           onOpenChange={(o) => {
@@ -199,13 +202,10 @@ export function Settings() {
                   autoComplete="new-password"
                 />
               </label>
-              <label className="field-label">
-                Permisos
-                <select name="role" className="select-input">
-                  <option value="operator">Operator</option>
-                  <option value="owner">Owner</option>
-                </select>
-              </label>
+              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                <ShieldCheck size={15} />
+                Operator
+              </div>
               {error && (
                 <p role="alert" className="text-destructive text-xs">
                   {error}

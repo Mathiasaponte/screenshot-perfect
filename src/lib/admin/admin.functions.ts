@@ -10,6 +10,7 @@ import {
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
+import { staffSchema } from "./permissions";
 
 async function assertInternal(supabase: SupabaseClient<Database>) {
   const { data: allowed, error } = await supabase.rpc("is_internal");
@@ -23,6 +24,8 @@ export const getWorkspace = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const db = context.supabase;
     await assertInternal(db);
+    const owner = await db.rpc("is_owner");
+    if (owner.error) throw new Error(owner.error.message);
     // Page through operational records; counts and activity come from SQL aggregates.
     const load = async <
       T extends "businesses" | "branches" | "devices" | "destinations" | "plate_lots",
@@ -74,8 +77,12 @@ export const getWorkspace = createServerFn({ method: "POST" })
         .order("created_at", { ascending: false })
         .limit(100),
       db.from("audit_logs").select("*").order("created_at", { ascending: false }).limit(30),
-      db.from("profiles").select("*"),
-      db.from("user_roles").select("*"),
+      owner.data
+        ? db.from("profiles").select("*")
+        : db.from("profiles").select("*").eq("id", context.userId),
+      owner.data
+        ? db.from("user_roles").select("*")
+        : db.from("user_roles").select("*").eq("user_id", context.userId),
       db.rpc("dashboard_summary", { days: data.days }),
       db.rpc("device_activity"),
     ]);
@@ -163,6 +170,7 @@ export const saveProfile = createServerFn({ method: "POST" })
     }),
   )
   .handler(async ({ data, context }) => {
+    await assertInternal(context.supabase);
     const result = await context.supabase
       .from("profiles")
       .update(data)
@@ -175,15 +183,9 @@ export const saveProfile = createServerFn({ method: "POST" })
 
 export const createStaff = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(
-    z.object({
-      email: z.email(),
-      full_name: z.string().trim().min(1).max(150),
-      password: z.string().min(12).max(128),
-      role: z.enum(["owner", "operator"]),
-    }),
-  )
+  .inputValidator(staffSchema)
   .handler(async ({ data, context }) => {
+    await assertInternal(context.supabase);
     const role = await context.supabase.rpc("is_owner");
     if (role.error || !role.data) throw new Error("Solo el owner puede crear usuarios internos.");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -195,20 +197,23 @@ export const createStaff = createServerFn({ method: "POST" })
     });
     if (created.error || !created.data.user)
       throw new Error(created.error?.message ?? "No se pudo crear el usuario.");
-    const assigned = await supabaseAdmin
-      .from("user_roles")
-      .insert({ user_id: created.data.user.id, role: data.role });
-    if (assigned.error) {
-      await supabaseAdmin.auth.admin.deleteUser(created.data.user.id);
+    // Caller-scoped RPC rechecks Owner and atomically assigns Operator with an audit record.
+    const assigned = await context.supabase.rpc("provision_operator", {
+      _user_id: created.data.user.id,
+    });
+    if (assigned.error || !assigned.data) {
+      const cleanup = await supabaseAdmin.auth.admin.deleteUser(created.data.user.id);
+      if (cleanup.error) {
+        console.error("Staff cleanup failed", {
+          userId: created.data.user.id,
+          error: cleanup.error.message,
+        });
+        throw new Error(
+          "No se asignaron permisos y no se pudo retirar la cuenta. El owner debe revisar el acceso.",
+        );
+      }
       throw new Error("No se pudieron asignar los permisos.");
     }
-    await context.supabase.from("audit_logs").insert({
-      actor_id: context.userId,
-      action: "CREATE_STAFF",
-      entity_type: "user_roles",
-      entity_id: created.data.user.id,
-      metadata: { role: data.role },
-    });
     return { id: created.data.user.id };
   });
 
@@ -216,6 +221,7 @@ export const recordMovement = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(movementSchema)
   .handler(async ({ data, context }) => {
+    await assertInternal(context.supabase);
     // The database function checks the role, locks the device and rejects inconsistent transitions.
     const result = await context.supabase.rpc("record_inventory_movement", {
       _device_id: data.device_id,
@@ -287,6 +293,7 @@ export const markPlateReceived = createServerFn({ method: "POST" })
 export const getDeviceActivity = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    await assertInternal(context.supabase);
     const r = await context.supabase.rpc("device_activity");
     if (r.error) throw new Error(r.error.message);
     const parsed = activitySchema.parse(r.data);
