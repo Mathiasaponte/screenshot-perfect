@@ -183,6 +183,7 @@ function MovementDialog({ onClose }: { onClose: () => void }) {
     mutationFn: save,
     onSuccess: async () => {
       await qc.invalidateQueries({ queryKey: ["workspace"] });
+      await qc.invalidateQueries({ queryKey: ["plateTrace"] });
       toast.success("Movimiento registrado");
       onClose();
     },

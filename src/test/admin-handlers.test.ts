@@ -57,6 +57,9 @@ import {
   reservePlateLot,
   saveProfile,
   saveRecord,
+  createChangeRequest,
+  cancelChangeRequest,
+  getPlateTrace,
 } from "@/lib/admin/admin.functions";
 
 const uuid = "11111111-1111-4111-8111-111111111111";
@@ -125,6 +128,21 @@ const endpoints = [
   ],
   ["markPlateReceived", () => markPlateReceived({ data: { device_id: uuid } })],
   ["getDeviceActivity", () => getDeviceActivity()],
+  [
+    "createChangeRequest",
+    () =>
+      createChangeRequest({
+        data: {
+          device_id: uuid,
+          requested_url: "https://example.com/request",
+          channel: "whatsapp",
+          requested_by: "Ana",
+          notes: "Cambio solicitado",
+        },
+      }),
+  ],
+  ["cancelChangeRequest", () => cancelChangeRequest({ data: { request_id: uuid } })],
+  ["getPlateTrace", () => getPlateTrace({ data: { device_id: uuid, page: 0 } })],
 ] as const;
 
 beforeEach(() => {
@@ -204,6 +222,41 @@ describe("All administrative server endpoints", () => {
 });
 
 describe("Role-specific handler access", () => {
+  it("sends destination changes and request context to the atomic database function", async () => {
+    await saveRecord({
+      data: {
+        table: "destinations",
+        values: {
+          device_id: uuid,
+          destination_url: "https://example.com/new",
+          destination_type: "menú",
+          is_active: true,
+          request_id: uuid,
+          requested_by: "Ana",
+          channel: "whatsapp",
+          notes: "Cambio solicitado",
+        },
+      },
+    });
+    expect(harness.rpc).toHaveBeenLastCalledWith("change_plate_destination", {
+      _device_id: uuid,
+      _url: "https://example.com/new",
+      _type: "menú",
+      _is_active: true,
+      _request_id: uuid,
+      _requested_by: "Ana",
+      _channel: "whatsapp",
+      _notes: "Cambio solicitado",
+    });
+    expect(harness.from).not.toHaveBeenCalled();
+  });
+  it("paginates all assignment and destination history by the selected plate", async () => {
+    await getPlateTrace({ data: { device_id: uuid, page: 2 } });
+    expect(queries.get("device_assignments")?.eq).toHaveBeenCalledWith("device_id", uuid);
+    expect(queries.get("device_assignments")?.range).toHaveBeenCalledWith(100, 149);
+    expect(queries.get("destination_history")?.eq).toHaveBeenCalledWith("device_id", uuid);
+    expect(queries.get("destination_history")?.range).toHaveBeenCalledWith(100, 149);
+  });
   it("limits Operator workspace profiles and roles to the caller", async () => {
     await getWorkspace({ data: { days: 30 } });
     expect(queries.get("profiles")?.eq).toHaveBeenCalledWith("id", uuid);

@@ -19,6 +19,7 @@ import {
   Radio,
   Command,
   Layers3,
+  ClipboardList,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -30,6 +31,7 @@ const navigation = [
   { to: "/admin/dispositivos", label: "Placas", icon: Cpu },
   { to: "/admin/lotes", label: "Lotes", icon: Layers3 },
   { to: "/admin/destinos", label: "Destinos", icon: Link2 },
+  { to: "/admin/solicitudes", label: "Solicitudes", icon: ClipboardList },
   { to: "/admin/analytics", label: "Analytics", icon: ChartNoAxesCombined },
   { to: "/admin/inventario", label: "Inventario", icon: Package },
   { to: "/admin/configuracion", label: "Configuración", icon: Settings2 },
@@ -91,7 +93,9 @@ export function AdminShell() {
           {navigation.map((item) => (
             <div
               key={item.to}
-              className={item.to === "/admin/configuracion" ? "pt-6 mt-5 border-t border-border" : ""}
+              className={
+                item.to === "/admin/configuracion" ? "pt-6 mt-5 border-t border-border" : ""
+              }
             >
               <Link
                 to={item.to}

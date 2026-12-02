@@ -165,8 +165,12 @@ export const destinationUrl = z
   .url()
   .max(2048)
   .refine((value) => {
-    const url = new URL(value);
-    return ["https:", "http:"].includes(url.protocol) && !url.username && !url.password;
+    try {
+      const url = new URL(value);
+      return ["https:", "http:"].includes(url.protocol) && !url.username && !url.password;
+    } catch {
+      return false;
+    }
   }, "Usa una URL HTTP o HTTPS sin credenciales.");
 export function normalizeDestinationUrl(raw: string): string {
   const v = raw.trim();
@@ -199,6 +203,7 @@ export const businessSchema = z.object({
   phone: text,
   email,
   status: z.enum(["activo", "inactivo"]),
+  notes: z.string().trim().max(2000).default(""),
 });
 export const branchSchema = z.object({
   name: text.min(1),
@@ -228,6 +233,10 @@ export const destinationSchema = z.object({
   destination_url: destinationUrl,
   destination_type: z.enum(destinationTypes),
   is_active: z.boolean(),
+  requested_by: z.string().trim().max(150).default(""),
+  channel: z.enum(["whatsapp", "llamada", "presencial", "otro"]).default("otro"),
+  notes: z.string().trim().max(2000).default(""),
+  request_id: z.string().uuid().nullable().optional(),
 });
 export const mutationSchema = z.discriminatedUnion("table", [
   z.object({ table: z.literal("businesses"), id: id.optional(), values: businessSchema }),

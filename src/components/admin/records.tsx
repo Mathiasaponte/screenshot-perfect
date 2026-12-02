@@ -12,7 +12,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Filter,
-  ArrowRight,
   Ban,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -30,6 +29,7 @@ import {
 import { recordMovement } from "@/lib/admin/admin.functions";
 import { RecordEditor, tableLabels, type RecordRow } from "./record-editor";
 import { QrDialog } from "./qr-dialog";
+import { PlateTrace } from "./plate-trace";
 import { Empty, PageHeading, Section, Status, dateLabel, ExternalUrl } from "./common";
 const titles = {
   businesses: "Establecimientos",
@@ -137,6 +137,7 @@ export function Records({
         },
       });
       await queryClient.invalidateQueries({ queryKey: ["workspace"] });
+      await queryClient.invalidateQueries({ queryKey: ["plateTrace"] });
       setDeactivate(null);
       toast.success(
         deactivate.retire
@@ -292,6 +293,9 @@ export function Records({
                           </span>
                           <span className="text-[9px] text-muted-foreground">
                             Activación: {dateLabel(row["installed_at"] as string | null)}
+                          </span>
+                          <span className="block text-[9px] text-muted-foreground">
+                            Recepción: {dateLabel(row["received_at"] as string | null)}
                           </span>
                         </td>
                         <td>
@@ -461,100 +465,82 @@ export function Records({
               {table === "destinations" ? deviceName(detail["device_id"]) : "Detalle del registro"}
             </DialogDescription>
             {table === "destinations" ? (
-              <div className="space-y-4">
-                {data.history
-                  .filter((h) => h.device_id === detail["device_id"])
-                  .map((h) => (
-                    <div className="border-b border-border pb-4" key={h.id}>
-                      <p className="text-xs text-muted-foreground mb-2">
-                        {dateLabel(h.created_at)} ·{" "}
-                        {data.profiles.find((p) => p.id === h.changed_by)?.full_name ||
-                          "Administrador"}
-                      </p>
-                      {h.previous_url && (
-                        <div className="flex items-center gap-2 text-xs">
-                          <span className="truncate text-muted-foreground">{h.previous_url}</span>
-                          <ArrowRight size={13} />
-                        </div>
-                      )}
-                      <p className="text-xs text-primary break-all mt-2">{h.new_url}</p>
-                    </div>
-                  ))}
-                <p className="text-[10px] text-muted-foreground">
-                  Últimos 100 cambios registrados de la plataforma.
-                </p>
-              </div>
+              <PlateTrace deviceId={String(detail["device_id"])} initialView="destinations" />
             ) : (
-              <dl className="space-y-3">
-                {Object.entries(detail)
-                  .filter(
-                    ([key]) =>
-                      !["id", "public_code", "business_id", "branch_id", "lot_id"].includes(key),
-                  )
-                  .map(([key, v]) => (
-                    <div
-                      key={key}
-                      className="flex gap-3 justify-between border-b border-border py-2"
-                    >
-                      <dt className="text-xs text-muted-foreground">
-                        {{
-                          name: "Nombre",
-                          category: "Categoría",
-                          contact_name: "Contacto",
-                          email: "Correo",
-                          phone: "Teléfono",
-                          status: "Estado interno",
-                          created_at: "Registro",
-                          received_at: "Recepción física",
-                          retired_at: "Baja definitiva",
-                          address: "Dirección",
-                          city: "Ciudad",
-                          state: "Estado / provincia",
-                          postal_code: "Código postal",
-                          latitude: "Latitud",
-                          longitude: "Longitud",
-                          internal_code: "Identificador interno",
-                          physical_code: "Código físico",
-                          device_type: "Hardware",
-                          installation_location: "Ubicación",
-                          installed_at: "Activación",
-                        }[key] ?? key}
-                      </dt>
-                      <dd className="text-xs break-all text-right">{String(v ?? "—")}</dd>
-                    </div>
-                  ))}
-                {table === "devices" && (
-                  <>
-                    <div>
-                      <dt className="text-xs text-muted-foreground mb-2">
-                        Enlace físico permanente
-                      </dt>
-                      <dd className="text-xs font-mono break-all">
-                        {devicePermanentUrl({
-                          physical_code: detail["physical_code"] as string | null,
-                          public_code: String(detail["public_code"]),
-                        })}
-                      </dd>
-                    </div>
-                    <div className="flex justify-between gap-3">
-                      <dt className="text-xs text-muted-foreground">Accesos registrados</dt>
-                      <dd className="text-xs">
-                        {data.activity.devices.find((a) => a.device_id === detail["id"])?.total ??
-                          0}
-                      </dd>
-                    </div>
-                    <div className="flex justify-between gap-3">
-                      <dt className="text-xs text-muted-foreground">Último acceso</dt>
-                      <dd className="text-xs">
-                        {dateLabel(
-                          data.activity.devices.find((a) => a.device_id === detail["id"])?.last ??
-                            null,
-                        )}
-                      </dd>
-                    </div>
-                  </>
-                )}
-              </dl>
+              <>
+                <dl className="space-y-3">
+                  {Object.entries(detail)
+                    .filter(
+                      ([key]) =>
+                        !["id", "public_code", "business_id", "branch_id", "lot_id"].includes(key),
+                    )
+                    .map(([key, v]) => (
+                      <div
+                        key={key}
+                        className="flex gap-3 justify-between border-b border-border py-2"
+                      >
+                        <dt className="text-xs text-muted-foreground">
+                          {{
+                            name: "Nombre",
+                            category: "Categoría",
+                            contact_name: "Contacto",
+                            email: "Correo",
+                            phone: "Teléfono",
+                            status: "Estado interno",
+                            created_at: "Registro",
+                            received_at: "Recepción física",
+                            retired_at: "Baja definitiva",
+                            address: "Dirección",
+                            city: "Ciudad",
+                            state: "Estado / provincia",
+                            postal_code: "Código postal",
+                            latitude: "Latitud",
+                            longitude: "Longitud",
+                            internal_code: "Identificador interno",
+                            physical_code: "Código físico",
+                            device_type: "Hardware",
+                            installation_location: "Ubicación",
+                            installed_at: "Activación",
+                            notes: "Notas",
+                          }[key] ?? key}
+                        </dt>
+                        <dd className="text-xs break-all text-right">{String(v ?? "—")}</dd>
+                      </div>
+                    ))}
+                  {table === "devices" && (
+                    <>
+                      <div>
+                        <dt className="text-xs text-muted-foreground mb-2">
+                          Enlace físico permanente
+                        </dt>
+                        <dd className="text-xs font-mono break-all">
+                          {devicePermanentUrl({
+                            physical_code: detail["physical_code"] as string | null,
+                            public_code: String(detail["public_code"]),
+                          })}
+                        </dd>
+                      </div>
+                      <div className="flex justify-between gap-3">
+                        <dt className="text-xs text-muted-foreground">Accesos registrados</dt>
+                        <dd className="text-xs">
+                          {data.activity.devices.find((a) => a.device_id === detail["id"])?.total ??
+                            0}
+                        </dd>
+                      </div>
+                      <div className="flex justify-between gap-3">
+                        <dt className="text-xs text-muted-foreground">Último acceso</dt>
+                        <dd className="text-xs">
+                          {dateLabel(
+                            data.activity.devices.find((a) => a.device_id === detail["id"])?.last ??
+                              null,
+                          )}
+                        </dd>
+                      </div>
+                    </>
+                  )}
+                </dl>
+                {table === "devices" && <PlateTrace deviceId={String(detail["id"])} />}
+              </>
             )}
           </DialogContent>
         </Dialog>

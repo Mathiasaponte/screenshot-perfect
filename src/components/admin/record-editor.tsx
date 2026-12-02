@@ -18,6 +18,7 @@ import {
   type EditableTable,
 } from "@/lib/admin/rules";
 import type { Workspace } from "@/lib/admin/query";
+import { channelLabels, requestChannels } from "@/lib/admin/operations";
 export type RecordRow = Record<string, string | number | boolean | null>;
 type Field = {
   key: string;
@@ -67,6 +68,7 @@ export function RecordEditor({
           { key: "contact_name", label: "Nombre de contacto" },
           { key: "phone", label: "Teléfono", type: "tel" },
           { key: "email", label: "Correo electrónico", type: "email" },
+          { key: "notes", label: "Notas", type: "textarea" },
           statuses,
         ]
       : table === "branches"
@@ -110,17 +112,26 @@ export function RecordEditor({
                 options: choices(destinationTypes),
               },
               { key: "destination_url", label: "URL de destino", required: true },
+              { key: "requested_by", label: "Persona que solicitó el cambio (opcional)" },
+              {
+                key: "channel",
+                label: "Canal de solicitud",
+                options: requestChannels.map((value) => ({ value, label: channelLabels[value] })),
+              },
+              { key: "notes", label: "Notas de la solicitud", type: "textarea" },
             ];
   const defaultValue = (field: Field) =>
-    field.key === "status"
-      ? "activo"
-      : field.key === "device_type"
-        ? "NFC + QR"
-        : field.key === "destination_type"
-          ? "otro"
-          : field.key === "physical_code"
-            ? nextPhysicalCode(data.devices.map((d) => d.physical_code))
-            : "";
+    field.key === "channel"
+      ? "otro"
+      : field.key === "status"
+        ? "activo"
+        : field.key === "device_type"
+          ? "NFC + QR"
+          : field.key === "destination_type"
+            ? "otro"
+            : field.key === "physical_code"
+              ? nextPhysicalCode(data.devices.map((d) => d.physical_code))
+              : "";
   async function submit(event: FormEvent) {
     event.preventDefault();
     setBusy(true);
@@ -144,6 +155,7 @@ export function RecordEditor({
           throw new Error("Escribe una dirección web válida, por ejemplo https://tusitio.com");
         payload["destination_url"] = url;
         payload["is_active"] = true;
+        if (row?.["request_id"]) payload["request_id"] = row["request_id"];
       }
       const input = mutationSchema.parse({
         table,
@@ -152,6 +164,7 @@ export function RecordEditor({
       });
       await save({ data: input });
       await queryClient.invalidateQueries({ queryKey: ["workspace"] });
+      await queryClient.invalidateQueries({ queryKey: ["plateTrace"] });
       toast.success("Cambios guardados");
       onClose();
     } catch (err) {
@@ -169,7 +182,9 @@ export function RecordEditor({
     >
       <DialogContent className="max-h-[90svh] overflow-y-auto max-w-xl">
         <DialogTitle>
-          {row?.["id"] ? "Editar" : "Nueva"} {tableLabels[table]}
+          {row?.["request_id"]
+            ? "Aplicar solicitud"
+            : `${row?.["id"] ? "Editar" : "Nueva"} ${tableLabels[table]}`}
         </DialogTitle>
         <DialogDescription>
           {table === "destinations"
@@ -192,7 +207,11 @@ export function RecordEditor({
                     className="select-input"
                     required={field.required}
                     value={String(values[field.key] ?? defaultValue(field))}
-                    disabled={field.key === "device_id" && Boolean(row?.["id"])}
+                    disabled={
+                      (field.key === "device_id" && Boolean(row?.["id"])) ||
+                      (table === "devices" && ["business_id", "branch_id"].includes(field.key)) ||
+                      (Boolean(row?.["request_id"]) && field.key === "channel")
+                    }
                     onChange={(event) =>
                       setValues((v) => ({
                         ...v,
@@ -208,6 +227,16 @@ export function RecordEditor({
                       </option>
                     ))}
                   </select>
+                ) : field.type === "textarea" ? (
+                  <textarea
+                    className="select-input min-h-24 resize-y"
+                    maxLength={2000}
+                    disabled={Boolean(row?.["request_id"])}
+                    value={String(values[field.key] ?? "")}
+                    onChange={(event) =>
+                      setValues((v) => ({ ...v, [field.key]: event.target.value }))
+                    }
+                  />
                 ) : (
                   <Input
                     type={field.type ?? "text"}
@@ -227,7 +256,11 @@ export function RecordEditor({
                     }
                     step={field.type === "number" ? "any" : undefined}
                     required={field.required}
-                    disabled={field.key === "physical_code" && Boolean(row?.["physical_code"])}
+                    disabled={
+                      (field.key === "physical_code" && Boolean(row?.["physical_code"])) ||
+                      (Boolean(row?.["request_id"]) &&
+                        ["destination_url", "requested_by"].includes(field.key))
+                    }
                     value={
                       field.type === "date"
                         ? String(values[field.key] ?? "").slice(0, 10)

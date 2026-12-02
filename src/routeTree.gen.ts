@@ -34,6 +34,7 @@ import { Route as AdminAuthenticatedEstablecimientosRouteImport } from './routes
 import { Route as AdminAuthenticatedInicioRouteImport } from './routes/admin/_authenticated/inicio'
 import { Route as AdminAuthenticatedInventarioRouteImport } from './routes/admin/_authenticated/inventario'
 import { Route as AdminAuthenticatedLotesRouteImport } from './routes/admin/_authenticated/lotes'
+import { Route as AdminAuthenticatedSolicitudesRouteImport } from './routes/admin/_authenticated/solicitudes'
 import { Route as AdminAuthenticatedSucursalesRouteImport } from './routes/admin/_authenticated/sucursales'
 
 const IndexRoute = IndexRouteImport.update({
@@ -168,6 +169,12 @@ const AdminAuthenticatedLotesRoute = AdminAuthenticatedLotesRouteImport.update({
   path: '/lotes',
   getParentRoute: () => AdminAuthenticatedRouteRoute,
 } as any)
+const AdminAuthenticatedSolicitudesRoute =
+  AdminAuthenticatedSolicitudesRouteImport.update({
+    id: '/solicitudes',
+    path: '/solicitudes',
+    getParentRoute: () => AdminAuthenticatedRouteRoute,
+  } as any)
 const AdminAuthenticatedSucursalesRoute =
   AdminAuthenticatedSucursalesRouteImport.update({
     id: '/sucursales',
@@ -201,6 +208,7 @@ export interface FileRoutesByFullPath {
   '/admin/inicio': typeof AdminAuthenticatedInicioRoute
   '/admin/inventario': typeof AdminAuthenticatedInventarioRoute
   '/admin/lotes': typeof AdminAuthenticatedLotesRoute
+  '/admin/solicitudes': typeof AdminAuthenticatedSolicitudesRoute
   '/admin/sucursales': typeof AdminAuthenticatedSucursalesRoute
 }
 export interface FileRoutesByTo {
@@ -228,6 +236,7 @@ export interface FileRoutesByTo {
   '/admin/inicio': typeof AdminAuthenticatedInicioRoute
   '/admin/inventario': typeof AdminAuthenticatedInventarioRoute
   '/admin/lotes': typeof AdminAuthenticatedLotesRoute
+  '/admin/solicitudes': typeof AdminAuthenticatedSolicitudesRoute
   '/admin/sucursales': typeof AdminAuthenticatedSucursalesRoute
 }
 export interface FileRoutesById {
@@ -257,6 +266,7 @@ export interface FileRoutesById {
   '/admin/_authenticated/inicio': typeof AdminAuthenticatedInicioRoute
   '/admin/_authenticated/inventario': typeof AdminAuthenticatedInventarioRoute
   '/admin/_authenticated/lotes': typeof AdminAuthenticatedLotesRoute
+  '/admin/_authenticated/solicitudes': typeof AdminAuthenticatedSolicitudesRoute
   '/admin/_authenticated/sucursales': typeof AdminAuthenticatedSucursalesRoute
 }
 export interface FileRouteTypes {
@@ -287,6 +297,7 @@ export interface FileRouteTypes {
     | '/admin/inicio'
     | '/admin/inventario'
     | '/admin/lotes'
+    | '/admin/solicitudes'
     | '/admin/sucursales'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -314,6 +325,7 @@ export interface FileRouteTypes {
     | '/admin/inicio'
     | '/admin/inventario'
     | '/admin/lotes'
+    | '/admin/solicitudes'
     | '/admin/sucursales'
   id:
     | '__root__'
@@ -342,6 +354,7 @@ export interface FileRouteTypes {
     | '/admin/_authenticated/inicio'
     | '/admin/_authenticated/inventario'
     | '/admin/_authenticated/lotes'
+    | '/admin/_authenticated/solicitudes'
     | '/admin/_authenticated/sucursales'
   fileRoutesById: FileRoutesById
 }
@@ -542,6 +555,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAuthenticatedLotesRouteImport
       parentRoute: typeof AdminAuthenticatedRouteRoute
     }
+    '/admin/_authenticated/solicitudes': {
+      id: '/admin/_authenticated/solicitudes'
+      path: '/solicitudes'
+      fullPath: '/admin/solicitudes'
+      preLoaderRoute: typeof AdminAuthenticatedSolicitudesRouteImport
+      parentRoute: typeof AdminAuthenticatedRouteRoute
+    }
     '/admin/_authenticated/sucursales': {
       id: '/admin/_authenticated/sucursales'
       path: '/sucursales'
@@ -561,6 +581,7 @@ interface AdminAuthenticatedRouteRouteChildren {
   AdminAuthenticatedInicioRoute: typeof AdminAuthenticatedInicioRoute
   AdminAuthenticatedInventarioRoute: typeof AdminAuthenticatedInventarioRoute
   AdminAuthenticatedLotesRoute: typeof AdminAuthenticatedLotesRoute
+  AdminAuthenticatedSolicitudesRoute: typeof AdminAuthenticatedSolicitudesRoute
   AdminAuthenticatedSucursalesRoute: typeof AdminAuthenticatedSucursalesRoute
 }
 
@@ -575,6 +596,7 @@ const AdminAuthenticatedRouteRouteChildren: AdminAuthenticatedRouteRouteChildren
     AdminAuthenticatedInicioRoute: AdminAuthenticatedInicioRoute,
     AdminAuthenticatedInventarioRoute: AdminAuthenticatedInventarioRoute,
     AdminAuthenticatedLotesRoute: AdminAuthenticatedLotesRoute,
+    AdminAuthenticatedSolicitudesRoute: AdminAuthenticatedSolicitudesRoute,
     AdminAuthenticatedSucursalesRoute: AdminAuthenticatedSucursalesRoute,
   }
 

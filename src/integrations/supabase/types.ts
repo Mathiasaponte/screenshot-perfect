@@ -104,6 +104,7 @@ export type Database = {
           email: string
           id: string
           name: string
+          notes: string
           phone: string
           status: string
         }
@@ -115,6 +116,7 @@ export type Database = {
           email?: string
           id?: string
           name: string
+          notes?: string
           phone?: string
           status?: string
         }
@@ -125,43 +127,204 @@ export type Database = {
           email?: string
           id?: string
           name?: string
+          notes?: string
           phone?: string
           status?: string
         }
         Relationships: []
       }
+      change_requests: {
+        Row: {
+          applied_at: string | null
+          assignment_id: string | null
+          branch_id: string | null
+          branch_name: string
+          business_id: string | null
+          business_name: string
+          channel: string
+          completed_by: string | null
+          completed_operator_name: string
+          created_at: string
+          created_by: string | null
+          device_id: string
+          id: string
+          notes: string
+          operator_name: string
+          physical_code: string | null
+          previous_url: string | null
+          requested_by: string
+          requested_url: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          applied_at?: string | null
+          assignment_id?: string | null
+          branch_id?: string | null
+          branch_name?: string
+          business_id?: string | null
+          business_name?: string
+          channel?: string
+          completed_by?: string | null
+          completed_operator_name?: string
+          created_at?: string
+          created_by?: string | null
+          device_id: string
+          id?: string
+          notes?: string
+          operator_name?: string
+          physical_code?: string | null
+          previous_url?: string | null
+          requested_by?: string
+          requested_url: string
+          status?: string
+        }
+        Update: {
+          applied_at?: string | null
+          assignment_id?: string | null
+          branch_id?: string | null
+          branch_name?: string
+          business_id?: string | null
+          business_name?: string
+          channel?: string
+          completed_by?: string | null
+          completed_operator_name?: string
+          created_at?: string
+          created_by?: string | null
+          device_id?: string
+          id?: string
+          notes?: string
+          operator_name?: string
+          physical_code?: string | null
+          previous_url?: string | null
+          requested_by?: string
+          requested_url?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "change_requests_assignment_id_fkey"
+            columns: ["assignment_id"]
+            isOneToOne: false
+            referencedRelation: "device_assignments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "change_requests_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "change_requests_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "change_requests_device_id_fkey"
+            columns: ["device_id"]
+            isOneToOne: false
+            referencedRelation: "devices"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       destination_history: {
         Row: {
+          assignment_id: string | null
+          branch_id: string | null
+          branch_name: string | null
+          business_id: string | null
+          business_name: string | null
           changed_by: string | null
+          channel: string | null
           created_at: string
           device_id: string
           id: string
           new_url: string
+          notes: string | null
+          operator_name: string | null
+          physical_code: string | null
           previous_url: string | null
+          request_id: string | null
+          requested_by: string | null
         }
         ComputedFields: never
         Insert: {
+          assignment_id?: string | null
+          branch_id?: string | null
+          branch_name?: string | null
+          business_id?: string | null
+          business_name?: string | null
           changed_by?: string | null
+          channel?: string | null
           created_at?: string
           device_id: string
           id?: string
           new_url: string
+          notes?: string | null
+          operator_name?: string | null
+          physical_code?: string | null
           previous_url?: string | null
+          request_id?: string | null
+          requested_by?: string | null
         }
         Update: {
+          assignment_id?: string | null
+          branch_id?: string | null
+          branch_name?: string | null
+          business_id?: string | null
+          business_name?: string | null
           changed_by?: string | null
+          channel?: string | null
           created_at?: string
           device_id?: string
           id?: string
           new_url?: string
+          notes?: string | null
+          operator_name?: string | null
+          physical_code?: string | null
           previous_url?: string | null
+          request_id?: string | null
+          requested_by?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "destination_history_assignment_id_fkey"
+            columns: ["assignment_id"]
+            isOneToOne: false
+            referencedRelation: "device_assignments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "destination_history_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "destination_history_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "destination_history_device_id_fkey"
             columns: ["device_id"]
             isOneToOne: false
             referencedRelation: "devices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "destination_history_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "change_requests"
             referencedColumns: ["id"]
           },
         ]
@@ -197,6 +360,83 @@ export type Database = {
             foreignKeyName: "destinations_device_id_fkey"
             columns: ["device_id"]
             isOneToOne: true
+            referencedRelation: "devices"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      device_assignments: {
+        Row: {
+          assigned_by: string | null
+          assigned_operator_name: string
+          branch_id: string | null
+          branch_name: string
+          business_id: string
+          business_name: string
+          device_id: string
+          end_reason: string | null
+          ended_at: string | null
+          ended_by: string | null
+          ended_operator_name: string
+          id: string
+          physical_code: string | null
+          source: string
+          started_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          assigned_by?: string | null
+          assigned_operator_name?: string
+          branch_id?: string | null
+          branch_name?: string
+          business_id: string
+          business_name: string
+          device_id: string
+          end_reason?: string | null
+          ended_at?: string | null
+          ended_by?: string | null
+          ended_operator_name?: string
+          id?: string
+          physical_code?: string | null
+          source?: string
+          started_at?: string
+        }
+        Update: {
+          assigned_by?: string | null
+          assigned_operator_name?: string
+          branch_id?: string | null
+          branch_name?: string
+          business_id?: string
+          business_name?: string
+          device_id?: string
+          end_reason?: string | null
+          ended_at?: string | null
+          ended_by?: string | null
+          ended_operator_name?: string
+          id?: string
+          physical_code?: string | null
+          source?: string
+          started_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "device_assignments_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "device_assignments_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "device_assignments_device_id_fkey"
+            columns: ["device_id"]
+            isOneToOne: false
             referencedRelation: "devices"
             referencedColumns: ["id"]
           },
@@ -443,6 +683,33 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      cancel_change_request: {
+        Args: { _request_id: string }
+        Returns: undefined
+      }
+      change_plate_destination: {
+        Args: {
+          _channel?: string
+          _device_id: string
+          _is_active?: boolean
+          _notes?: string
+          _request_id?: string
+          _requested_by?: string
+          _type?: string
+          _url: string
+        }
+        Returns: string
+      }
+      create_change_request: {
+        Args: {
+          _channel?: string
+          _device_id: string
+          _notes?: string
+          _requested_by?: string
+          _url: string
+        }
+        Returns: string
+      }
       dashboard_summary: { Args: { days?: number }; Returns: Json }
       device_activity: { Args: Record<PropertyKey, never>; Returns: Json }
       import_plates: {

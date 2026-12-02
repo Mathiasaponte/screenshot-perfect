@@ -11,6 +11,7 @@ import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { staffSchema } from "./permissions";
+import { requestSchema, traceSchema } from "./operations";
 
 async function assertInternal(supabase: SupabaseClient<Database>) {
   const { data: allowed, error } = await supabase.rpc("is_internal");
@@ -28,7 +29,8 @@ export const getWorkspace = createServerFn({ method: "POST" })
     if (owner.error) throw new Error(owner.error.message);
     // Page through operational records; counts and activity come from SQL aggregates.
     const load = async <
-      T extends "businesses" | "branches" | "devices" | "destinations" | "plate_lots",
+      T extends
+        "businesses" | "branches" | "devices" | "destinations" | "plate_lots" | "change_requests",
     >(
       table: T,
     ) => {
@@ -53,6 +55,7 @@ export const getWorkspace = createServerFn({ method: "POST" })
       devices,
       destinations,
       lots,
+      requests,
       history,
       movements,
       logs,
@@ -66,6 +69,7 @@ export const getWorkspace = createServerFn({ method: "POST" })
       load("devices"),
       load("destinations"),
       load("plate_lots"),
+      load("change_requests"),
       db
         .from("destination_history")
         .select("*")
@@ -94,6 +98,7 @@ export const getWorkspace = createServerFn({ method: "POST" })
       devices,
       destinations,
       lots,
+      requests,
       history: history.data ?? [],
       movements: movements.data ?? [],
       logs: logs.data ?? [],
@@ -149,13 +154,21 @@ export const saveRecord = createServerFn({ method: "POST" })
               .single();
         break;
       }
-      case "destinations":
-        result = await context.supabase
-          .from("destinations")
-          .upsert(data.values, { onConflict: "device_id" })
-          .select("id")
-          .single();
-        break;
+      case "destinations": {
+        const r = await context.supabase.rpc("change_plate_destination", {
+          _device_id: data.values.device_id,
+          _url: data.values.destination_url,
+          _type: data.values.destination_type,
+          _requested_by: data.values.requested_by,
+          _channel: data.values.channel,
+          _notes: data.values.notes,
+          _is_active: data.values.is_active,
+          ...(data.values.request_id ? { _request_id: data.values.request_id } : {}),
+        });
+        if (r.error || !r.data)
+          throw new Error(r.error?.message ?? "No se pudo guardar el destino.");
+        return { id: r.data };
+      }
     }
     if (result.error) throw new Error(result.error.message);
     return result.data;
@@ -304,4 +317,63 @@ export const getDeviceActivity = createServerFn({ method: "POST" })
       counts[d.device_id] = d.total;
     }
     return { last, counts, latest: parsed.latest };
+  });
+
+export const createChangeRequest = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(requestSchema)
+  .handler(async ({ data, context }) => {
+    await assertInternal(context.supabase);
+    const r = await context.supabase.rpc("create_change_request", {
+      _device_id: data.device_id,
+      _url: data.requested_url,
+      _requested_by: data.requested_by,
+      _channel: data.channel,
+      _notes: data.notes,
+    });
+    if (r.error || !r.data)
+      throw new Error(r.error?.message ?? "No se pudo registrar la solicitud.");
+    return { id: r.data };
+  });
+
+export const cancelChangeRequest = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ request_id: z.string().uuid() }))
+  .handler(async ({ data, context }) => {
+    await assertInternal(context.supabase);
+    const r = await context.supabase.rpc("cancel_change_request", { _request_id: data.request_id });
+    if (r.error) throw new Error(r.error.message);
+    return { ok: true };
+  });
+
+export const getPlateTrace = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(traceSchema)
+  .handler(async ({ data, context }) => {
+    await assertInternal(context.supabase);
+    const start = data.page * 50;
+    const [assignments, history] = await Promise.all([
+      context.supabase
+        .from("device_assignments")
+        .select("*", { count: "exact" })
+        .eq("device_id", data.device_id)
+        .order("started_at", { ascending: false })
+        .order("id")
+        .range(start, start + 49),
+      context.supabase
+        .from("destination_history")
+        .select("*", { count: "exact" })
+        .eq("device_id", data.device_id)
+        .order("created_at", { ascending: false })
+        .order("id")
+        .range(start, start + 49),
+    ]);
+    if (assignments.error) throw new Error(assignments.error.message);
+    if (history.error) throw new Error(history.error.message);
+    return {
+      assignments: assignments.data ?? [],
+      history: history.data ?? [],
+      assignmentCount: assignments.count ?? 0,
+      historyCount: history.count ?? 0,
+    };
   });

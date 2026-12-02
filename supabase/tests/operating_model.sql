@@ -1,0 +1,54 @@
+-- Execute through the privileged database query tool. PASS_ROLLBACK deliberately undoes every fixture.
+-- Explicit internal identifier avoids advancing the permanent internal-code sequence.
+DO $$
+DECLARE actor uuid; b1 uuid; b2 uuid; br1 uuid; br2 uuid; plate uuid; req uuid; stale uuid; old_public text; n bigint; blocked boolean; test_code text;
+BEGIN
+ SELECT id INTO actor FROM public.profiles WHERE email='mathiasaponte61@gmail.com';
+ IF actor IS NULL THEN RAISE EXCEPTION 'FAIL owner account missing'; END IF;
+ PERFORM set_config('request.jwt.claims',jsonb_build_object('sub',actor,'role','authenticated')::text,true);
+ SELECT public.normalize_physical_code(g.value::text) INTO test_code FROM generate_series(9999900,9999999) AS g(value) WHERE NOT EXISTS(SELECT 1 FROM public.devices WHERE physical_code=public.normalize_physical_code(g.value::text)) LIMIT 1;
+ IF test_code IS NULL THEN RAISE EXCEPTION 'FAIL no isolated test code'; END IF;
+ INSERT INTO public.businesses(name,notes) VALUES('NOMAA rollback A','Contacto por WhatsApp') RETURNING id INTO b1;
+ INSERT INTO public.businesses(name) VALUES('NOMAA rollback B') RETURNING id INTO b2;
+ INSERT INTO public.branches(business_id,name,address) VALUES(b1,'Sucursal A','Dirección A') RETURNING id INTO br1;
+ INSERT INTO public.branches(business_id,name,address) VALUES(b2,'Sucursal B','Dirección B') RETURNING id INTO br2;
+ INSERT INTO public.devices(internal_code,physical_code,device_type,received_at) VALUES('TEST-'||gen_random_uuid()::text,test_code,'NFC + QR',now()) RETURNING id,public_code INTO plate,old_public;
+ IF NOT EXISTS(SELECT 1 FROM public.devices WHERE id=plate AND status='disponible' AND received_at IS NOT NULL) THEN RAISE EXCEPTION 'FAIL creation'; END IF;
+ PERFORM public.record_inventory_movement(plate,'asignacion',b1,br1,'Asignación A');
+ IF NOT EXISTS(SELECT 1 FROM public.device_assignments WHERE device_id=plate AND business_id=b1 AND branch_id=br1 AND ended_at IS NULL AND assigned_by=actor) THEN RAISE EXCEPTION 'FAIL initial assignment'; END IF;
+ PERFORM public.change_plate_destination(plate,'https://example.com/a','menú','Ana','whatsapp','Menú original');
+ req:=public.create_change_request(plate,'https://example.com/a2','Ana','llamada','Actualizar menú');
+ IF NOT EXISTS(SELECT 1 FROM public.change_requests WHERE id=req AND status='pendiente' AND previous_url='https://example.com/a') THEN RAISE EXCEPTION 'FAIL pending request'; END IF;
+ PERFORM public.change_plate_destination(plate,'https://example.com/a2','menú','','otro','',req);
+ IF NOT EXISTS(SELECT 1 FROM public.change_requests WHERE id=req AND status='aplicada' AND completed_by=actor) THEN RAISE EXCEPTION 'FAIL applied request'; END IF;
+ IF NOT EXISTS(SELECT 1 FROM public.destination_history WHERE request_id=req AND business_id=b1 AND branch_id=br1 AND physical_code=test_code AND previous_url='https://example.com/a' AND new_url='https://example.com/a2' AND changed_by=actor AND requested_by='Ana' AND channel='llamada' AND notes='Actualizar menú' AND operator_name<>'') THEN RAISE EXCEPTION 'FAIL full destination context'; END IF;
+ stale:=public.create_change_request(plate,'https://example.com/stale','Ana','whatsapp','Petición anterior');
+ PERFORM public.record_inventory_movement(plate,'devolucion',NULL,NULL,'Devuelta por cliente A');
+ IF NOT EXISTS(SELECT 1 FROM public.devices WHERE id=plate AND status='disponible' AND business_id IS NULL AND branch_id IS NULL AND physical_code=test_code AND public_code=old_public) THEN RAISE EXCEPTION 'FAIL return invariants'; END IF;
+ IF NOT EXISTS(SELECT 1 FROM public.device_assignments WHERE device_id=plate AND business_id=b1 AND ended_at IS NOT NULL AND end_reason='devolucion' AND ended_by=actor) THEN RAISE EXCEPTION 'FAIL assignment closure'; END IF;
+ IF EXISTS(SELECT 1 FROM public.destinations WHERE device_id=plate AND is_active) THEN RAISE EXCEPTION 'FAIL returned destination still active'; END IF;
+ PERFORM public.record_inventory_movement(plate,'asignacion',b2,br2,'Reasignada a B');
+ SELECT count(*) INTO n FROM public.device_assignments WHERE device_id=plate;
+ IF n<>2 THEN RAISE EXCEPTION 'FAIL assignment history count %',n; END IF;
+ IF NOT EXISTS(SELECT 1 FROM public.device_assignments WHERE device_id=plate AND business_id=b2 AND ended_at IS NULL) THEN RAISE EXCEPTION 'FAIL new assignment'; END IF;
+ blocked:=false; BEGIN PERFORM public.record_inventory_movement(plate,'instalacion'); EXCEPTION WHEN raise_exception THEN IF position('destino activo' IN SQLERRM)>0 THEN blocked:=true; ELSE RAISE; END IF; END;
+ IF NOT blocked THEN RAISE EXCEPTION 'FAIL installed using old customer destination'; END IF;
+ blocked:=false; BEGIN PERFORM public.change_plate_destination(plate,'https://example.com/stale','otro','','otro','',stale); EXCEPTION WHEN raise_exception THEN IF position('cambió de asignación' IN SQLERRM)>0 THEN blocked:=true; ELSE RAISE; END IF; END;
+ IF NOT blocked THEN RAISE EXCEPTION 'FAIL stale customer request applied'; END IF;
+ PERFORM public.cancel_change_request(stale);
+ PERFORM public.change_plate_destination(plate,'https://example.com/b','sitio web','Luis','presencial','Nuevo establecimiento');
+ PERFORM public.record_inventory_movement(plate,'instalacion');
+ IF NOT EXISTS(SELECT 1 FROM public.devices WHERE id=plate AND status='activo' AND business_id=b2 AND branch_id=br2 AND physical_code=test_code AND public_code=old_public) THEN RAISE EXCEPTION 'FAIL reassignment/install/permanent-code'; END IF;
+ UPDATE public.businesses SET name='Nombre actualizado' WHERE id=b1;
+ IF NOT EXISTS(SELECT 1 FROM public.device_assignments WHERE device_id=plate AND business_name='NOMAA rollback A') OR NOT EXISTS(SELECT 1 FROM public.destination_history WHERE device_id=plate AND business_name='NOMAA rollback A') THEN RAISE EXCEPTION 'FAIL historical snapshots changed'; END IF;
+ blocked:=false; BEGIN DELETE FROM public.device_assignments WHERE device_id=plate; EXCEPTION WHEN raise_exception THEN IF position('no se puede borrar' IN SQLERRM)>0 THEN blocked:=true; ELSE RAISE; END IF; END;
+ IF NOT blocked THEN RAISE EXCEPTION 'FAIL assignment deletion'; END IF;
+ blocked:=false; BEGIN DELETE FROM public.destination_history WHERE device_id=plate; EXCEPTION WHEN raise_exception THEN IF position('no se puede borrar' IN SQLERRM)>0 THEN blocked:=true; ELSE RAISE; END IF; END;
+ IF NOT blocked THEN RAISE EXCEPTION 'FAIL destination history deletion'; END IF;
+ PERFORM set_config('request.jwt.claims',jsonb_build_object('sub','00000000-0000-4000-8000-000000000001','role','authenticated')::text,true);
+ blocked:=false; BEGIN PERFORM public.create_change_request(plate,'https://example.com/x'); EXCEPTION WHEN raise_exception THEN IF position('Acceso no autorizado' IN SQLERRM)>0 THEN blocked:=true; ELSE RAISE; END IF; END;
+ IF NOT blocked THEN RAISE EXCEPTION 'FAIL unauthorized request'; END IF;
+ blocked:=false; BEGIN PERFORM public.change_plate_destination(plate,'https://example.com/x'); EXCEPTION WHEN raise_exception THEN IF position('Acceso no autorizado' IN SQLERRM)>0 THEN blocked:=true; ELSE RAISE; END IF; END;
+ IF NOT blocked THEN RAISE EXCEPTION 'FAIL unauthorized destination'; END IF;
+ RAISE EXCEPTION 'PASS_ROLLBACK: creation, assignment, return, reassignment, inactive old destination, permanent identifiers, requests, contextual destination history, cancellation, immutable history and unauthorized calls verified; every fixture rolled back.';
+END $$;
