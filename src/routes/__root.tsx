@@ -30,7 +30,7 @@ function NotFoundComponent() {
             to="/"
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            Volver al panel
+            Volver al inicio
           </Link>
         </div>
       </div>
@@ -63,7 +63,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
           >
             Reintentar
           </Button>
-          <Button variant="outline" asChild><a href="/auth">Volver al acceso</a></Button>
+          <Button variant="outline" asChild><a href="/admin">Volver al acceso</a></Button>
           <Button variant="ghost" onClick={() => supabase.auth.signOut()}>Cerrar sesión</Button>
         </div>
       </div>
@@ -88,7 +88,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;650;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;650;700;800&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" },
       {
         rel: "stylesheet",
         href: appCss,

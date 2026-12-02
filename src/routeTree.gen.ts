@@ -11,20 +11,30 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CodeRouteImport } from './routes/$code'
-import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AnalyticsRouteImport } from './routes/analytics'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ConfiguracionRouteImport } from './routes/configuracion'
+import { Route as DestinosRouteImport } from './routes/destinos'
+import { Route as DispositivosRouteImport } from './routes/dispositivos'
+import { Route as EstablecimientosRouteImport } from './routes/establecimientos'
+import { Route as InicioRouteImport } from './routes/inicio'
+import { Route as InventarioRouteImport } from './routes/inventario'
+import { Route as LotesRouteImport } from './routes/lotes'
+import { Route as OverviewRouteImport } from './routes/overview'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
-import { Route as AuthenticatedAnalyticsRouteImport } from './routes/_authenticated/analytics'
-import { Route as AuthenticatedConfiguracionRouteImport } from './routes/_authenticated/configuracion'
-import { Route as AuthenticatedDestinosRouteImport } from './routes/_authenticated/destinos'
-import { Route as AuthenticatedDispositivosRouteImport } from './routes/_authenticated/dispositivos'
-import { Route as AuthenticatedEstablecimientosRouteImport } from './routes/_authenticated/establecimientos'
-import { Route as AuthenticatedInicioRouteImport } from './routes/_authenticated/inicio'
-import { Route as AuthenticatedInventarioRouteImport } from './routes/_authenticated/inventario'
-import { Route as AuthenticatedLotesRouteImport } from './routes/_authenticated/lotes'
-import { Route as AuthenticatedOverviewRouteImport } from './routes/_authenticated/overview'
-import { Route as AuthenticatedSucursalesRouteImport } from './routes/_authenticated/sucursales'
+import { Route as SucursalesRouteImport } from './routes/sucursales'
+import { Route as AdminIndexRouteImport } from './routes/admin/index'
+import { Route as AdminAuthenticatedRouteRouteImport } from './routes/admin/_authenticated/route'
 import { Route as NCodeRouteImport } from './routes/n/$code'
+import { Route as AdminAuthenticatedAnalyticsRouteImport } from './routes/admin/_authenticated/analytics'
+import { Route as AdminAuthenticatedConfiguracionRouteImport } from './routes/admin/_authenticated/configuracion'
+import { Route as AdminAuthenticatedDestinosRouteImport } from './routes/admin/_authenticated/destinos'
+import { Route as AdminAuthenticatedDispositivosRouteImport } from './routes/admin/_authenticated/dispositivos'
+import { Route as AdminAuthenticatedEstablecimientosRouteImport } from './routes/admin/_authenticated/establecimientos'
+import { Route as AdminAuthenticatedInicioRouteImport } from './routes/admin/_authenticated/inicio'
+import { Route as AdminAuthenticatedInventarioRouteImport } from './routes/admin/_authenticated/inventario'
+import { Route as AdminAuthenticatedLotesRouteImport } from './routes/admin/_authenticated/lotes'
+import { Route as AdminAuthenticatedSucursalesRouteImport } from './routes/admin/_authenticated/sucursales'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -36,8 +46,9 @@ const CodeRoute = CodeRouteImport.update({
   path: '/$code',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
-  id: '/_authenticated',
+const AnalyticsRoute = AnalyticsRouteImport.update({
+  id: '/analytics',
+  path: '/analytics',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -45,131 +56,216 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ConfiguracionRoute = ConfiguracionRouteImport.update({
+  id: '/configuracion',
+  path: '/configuracion',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DestinosRoute = DestinosRouteImport.update({
+  id: '/destinos',
+  path: '/destinos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DispositivosRoute = DispositivosRouteImport.update({
+  id: '/dispositivos',
+  path: '/dispositivos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EstablecimientosRoute = EstablecimientosRouteImport.update({
+  id: '/establecimientos',
+  path: '/establecimientos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InicioRoute = InicioRouteImport.update({
+  id: '/inicio',
+  path: '/inicio',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InventarioRoute = InventarioRouteImport.update({
+  id: '/inventario',
+  path: '/inventario',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LotesRoute = LotesRouteImport.update({
+  id: '/lotes',
+  path: '/lotes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OverviewRoute = OverviewRouteImport.update({
+  id: '/overview',
+  path: '/overview',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedAnalyticsRoute = AuthenticatedAnalyticsRouteImport.update({
-  id: '/analytics',
-  path: '/analytics',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedConfiguracionRoute =
-  AuthenticatedConfiguracionRouteImport.update({
-    id: '/configuracion',
-    path: '/configuracion',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedDestinosRoute = AuthenticatedDestinosRouteImport.update({
-  id: '/destinos',
-  path: '/destinos',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedDispositivosRoute =
-  AuthenticatedDispositivosRouteImport.update({
-    id: '/dispositivos',
-    path: '/dispositivos',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedEstablecimientosRoute =
-  AuthenticatedEstablecimientosRouteImport.update({
-    id: '/establecimientos',
-    path: '/establecimientos',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedInicioRoute = AuthenticatedInicioRouteImport.update({
-  id: '/inicio',
-  path: '/inicio',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedInventarioRoute = AuthenticatedInventarioRouteImport.update({
-  id: '/inventario',
-  path: '/inventario',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedLotesRoute = AuthenticatedLotesRouteImport.update({
-  id: '/lotes',
-  path: '/lotes',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedOverviewRoute = AuthenticatedOverviewRouteImport.update({
-  id: '/overview',
-  path: '/overview',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedSucursalesRoute = AuthenticatedSucursalesRouteImport.update({
+const SucursalesRoute = SucursalesRouteImport.update({
   id: '/sucursales',
   path: '/sucursales',
-  getParentRoute: () => AuthenticatedRouteRoute,
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/admin/',
+  path: '/admin/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminAuthenticatedRouteRoute = AdminAuthenticatedRouteRouteImport.update({
+  id: '/admin/_authenticated',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const NCodeRoute = NCodeRouteImport.update({
   id: '/n/$code',
   path: '/n/$code',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminAuthenticatedAnalyticsRoute =
+  AdminAuthenticatedAnalyticsRouteImport.update({
+    id: '/analytics',
+    path: '/analytics',
+    getParentRoute: () => AdminAuthenticatedRouteRoute,
+  } as any)
+const AdminAuthenticatedConfiguracionRoute =
+  AdminAuthenticatedConfiguracionRouteImport.update({
+    id: '/configuracion',
+    path: '/configuracion',
+    getParentRoute: () => AdminAuthenticatedRouteRoute,
+  } as any)
+const AdminAuthenticatedDestinosRoute =
+  AdminAuthenticatedDestinosRouteImport.update({
+    id: '/destinos',
+    path: '/destinos',
+    getParentRoute: () => AdminAuthenticatedRouteRoute,
+  } as any)
+const AdminAuthenticatedDispositivosRoute =
+  AdminAuthenticatedDispositivosRouteImport.update({
+    id: '/dispositivos',
+    path: '/dispositivos',
+    getParentRoute: () => AdminAuthenticatedRouteRoute,
+  } as any)
+const AdminAuthenticatedEstablecimientosRoute =
+  AdminAuthenticatedEstablecimientosRouteImport.update({
+    id: '/establecimientos',
+    path: '/establecimientos',
+    getParentRoute: () => AdminAuthenticatedRouteRoute,
+  } as any)
+const AdminAuthenticatedInicioRoute =
+  AdminAuthenticatedInicioRouteImport.update({
+    id: '/inicio',
+    path: '/inicio',
+    getParentRoute: () => AdminAuthenticatedRouteRoute,
+  } as any)
+const AdminAuthenticatedInventarioRoute =
+  AdminAuthenticatedInventarioRouteImport.update({
+    id: '/inventario',
+    path: '/inventario',
+    getParentRoute: () => AdminAuthenticatedRouteRoute,
+  } as any)
+const AdminAuthenticatedLotesRoute = AdminAuthenticatedLotesRouteImport.update({
+  id: '/lotes',
+  path: '/lotes',
+  getParentRoute: () => AdminAuthenticatedRouteRoute,
+} as any)
+const AdminAuthenticatedSucursalesRoute =
+  AdminAuthenticatedSucursalesRouteImport.update({
+    id: '/sucursales',
+    path: '/sucursales',
+    getParentRoute: () => AdminAuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$code': typeof CodeRoute
+  '/analytics': typeof AnalyticsRoute
   '/auth': typeof AuthRoute
+  '/configuracion': typeof ConfiguracionRoute
+  '/destinos': typeof DestinosRoute
+  '/dispositivos': typeof DispositivosRoute
+  '/establecimientos': typeof EstablecimientosRoute
+  '/inicio': typeof InicioRoute
+  '/inventario': typeof InventarioRoute
+  '/lotes': typeof LotesRoute
+  '/overview': typeof OverviewRoute
   '/reset-password': typeof ResetPasswordRoute
-  '/analytics': typeof AuthenticatedAnalyticsRoute
-  '/configuracion': typeof AuthenticatedConfiguracionRoute
-  '/destinos': typeof AuthenticatedDestinosRoute
-  '/dispositivos': typeof AuthenticatedDispositivosRoute
-  '/establecimientos': typeof AuthenticatedEstablecimientosRoute
-  '/inicio': typeof AuthenticatedInicioRoute
-  '/inventario': typeof AuthenticatedInventarioRoute
-  '/lotes': typeof AuthenticatedLotesRoute
-  '/overview': typeof AuthenticatedOverviewRoute
-  '/sucursales': typeof AuthenticatedSucursalesRoute
+  '/sucursales': typeof SucursalesRoute
+  '/admin': typeof AdminAuthenticatedRouteRouteWithChildren
   '/n/$code': typeof NCodeRoute
+  '/admin/': typeof AdminIndexRoute
+  '/admin/analytics': typeof AdminAuthenticatedAnalyticsRoute
+  '/admin/configuracion': typeof AdminAuthenticatedConfiguracionRoute
+  '/admin/destinos': typeof AdminAuthenticatedDestinosRoute
+  '/admin/dispositivos': typeof AdminAuthenticatedDispositivosRoute
+  '/admin/establecimientos': typeof AdminAuthenticatedEstablecimientosRoute
+  '/admin/inicio': typeof AdminAuthenticatedInicioRoute
+  '/admin/inventario': typeof AdminAuthenticatedInventarioRoute
+  '/admin/lotes': typeof AdminAuthenticatedLotesRoute
+  '/admin/sucursales': typeof AdminAuthenticatedSucursalesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$code': typeof CodeRoute
+  '/analytics': typeof AnalyticsRoute
   '/auth': typeof AuthRoute
+  '/configuracion': typeof ConfiguracionRoute
+  '/destinos': typeof DestinosRoute
+  '/dispositivos': typeof DispositivosRoute
+  '/establecimientos': typeof EstablecimientosRoute
+  '/inicio': typeof InicioRoute
+  '/inventario': typeof InventarioRoute
+  '/lotes': typeof LotesRoute
+  '/overview': typeof OverviewRoute
   '/reset-password': typeof ResetPasswordRoute
-  '/analytics': typeof AuthenticatedAnalyticsRoute
-  '/configuracion': typeof AuthenticatedConfiguracionRoute
-  '/destinos': typeof AuthenticatedDestinosRoute
-  '/dispositivos': typeof AuthenticatedDispositivosRoute
-  '/establecimientos': typeof AuthenticatedEstablecimientosRoute
-  '/inicio': typeof AuthenticatedInicioRoute
-  '/inventario': typeof AuthenticatedInventarioRoute
-  '/lotes': typeof AuthenticatedLotesRoute
-  '/overview': typeof AuthenticatedOverviewRoute
-  '/sucursales': typeof AuthenticatedSucursalesRoute
+  '/sucursales': typeof SucursalesRoute
+  '/admin': typeof AdminIndexRoute
   '/n/$code': typeof NCodeRoute
+  '/admin/analytics': typeof AdminAuthenticatedAnalyticsRoute
+  '/admin/configuracion': typeof AdminAuthenticatedConfiguracionRoute
+  '/admin/destinos': typeof AdminAuthenticatedDestinosRoute
+  '/admin/dispositivos': typeof AdminAuthenticatedDispositivosRoute
+  '/admin/establecimientos': typeof AdminAuthenticatedEstablecimientosRoute
+  '/admin/inicio': typeof AdminAuthenticatedInicioRoute
+  '/admin/inventario': typeof AdminAuthenticatedInventarioRoute
+  '/admin/lotes': typeof AdminAuthenticatedLotesRoute
+  '/admin/sucursales': typeof AdminAuthenticatedSucursalesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/$code': typeof CodeRoute
+  '/analytics': typeof AnalyticsRoute
   '/auth': typeof AuthRoute
+  '/configuracion': typeof ConfiguracionRoute
+  '/destinos': typeof DestinosRoute
+  '/dispositivos': typeof DispositivosRoute
+  '/establecimientos': typeof EstablecimientosRoute
+  '/inicio': typeof InicioRoute
+  '/inventario': typeof InventarioRoute
+  '/lotes': typeof LotesRoute
+  '/overview': typeof OverviewRoute
   '/reset-password': typeof ResetPasswordRoute
-  '/_authenticated/analytics': typeof AuthenticatedAnalyticsRoute
-  '/_authenticated/configuracion': typeof AuthenticatedConfiguracionRoute
-  '/_authenticated/destinos': typeof AuthenticatedDestinosRoute
-  '/_authenticated/dispositivos': typeof AuthenticatedDispositivosRoute
-  '/_authenticated/establecimientos': typeof AuthenticatedEstablecimientosRoute
-  '/_authenticated/inicio': typeof AuthenticatedInicioRoute
-  '/_authenticated/inventario': typeof AuthenticatedInventarioRoute
-  '/_authenticated/lotes': typeof AuthenticatedLotesRoute
-  '/_authenticated/overview': typeof AuthenticatedOverviewRoute
-  '/_authenticated/sucursales': typeof AuthenticatedSucursalesRoute
+  '/sucursales': typeof SucursalesRoute
+  '/admin/_authenticated': typeof AdminAuthenticatedRouteRouteWithChildren
   '/n/$code': typeof NCodeRoute
+  '/admin/': typeof AdminIndexRoute
+  '/admin/_authenticated/analytics': typeof AdminAuthenticatedAnalyticsRoute
+  '/admin/_authenticated/configuracion': typeof AdminAuthenticatedConfiguracionRoute
+  '/admin/_authenticated/destinos': typeof AdminAuthenticatedDestinosRoute
+  '/admin/_authenticated/dispositivos': typeof AdminAuthenticatedDispositivosRoute
+  '/admin/_authenticated/establecimientos': typeof AdminAuthenticatedEstablecimientosRoute
+  '/admin/_authenticated/inicio': typeof AdminAuthenticatedInicioRoute
+  '/admin/_authenticated/inventario': typeof AdminAuthenticatedInventarioRoute
+  '/admin/_authenticated/lotes': typeof AdminAuthenticatedLotesRoute
+  '/admin/_authenticated/sucursales': typeof AdminAuthenticatedSucursalesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/$code'
-    | '/auth'
-    | '/reset-password'
     | '/analytics'
+    | '/auth'
     | '/configuracion'
     | '/destinos'
     | '/dispositivos'
@@ -178,15 +274,26 @@ export interface FileRouteTypes {
     | '/inventario'
     | '/lotes'
     | '/overview'
+    | '/reset-password'
     | '/sucursales'
+    | '/admin'
     | '/n/$code'
+    | '/admin/'
+    | '/admin/analytics'
+    | '/admin/configuracion'
+    | '/admin/destinos'
+    | '/admin/dispositivos'
+    | '/admin/establecimientos'
+    | '/admin/inicio'
+    | '/admin/inventario'
+    | '/admin/lotes'
+    | '/admin/sucursales'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/$code'
-    | '/auth'
-    | '/reset-password'
     | '/analytics'
+    | '/auth'
     | '/configuracion'
     | '/destinos'
     | '/dispositivos'
@@ -195,35 +302,67 @@ export interface FileRouteTypes {
     | '/inventario'
     | '/lotes'
     | '/overview'
+    | '/reset-password'
     | '/sucursales'
+    | '/admin'
     | '/n/$code'
+    | '/admin/analytics'
+    | '/admin/configuracion'
+    | '/admin/destinos'
+    | '/admin/dispositivos'
+    | '/admin/establecimientos'
+    | '/admin/inicio'
+    | '/admin/inventario'
+    | '/admin/lotes'
+    | '/admin/sucursales'
   id:
     | '__root__'
     | '/'
-    | '/_authenticated'
     | '/$code'
+    | '/analytics'
     | '/auth'
+    | '/configuracion'
+    | '/destinos'
+    | '/dispositivos'
+    | '/establecimientos'
+    | '/inicio'
+    | '/inventario'
+    | '/lotes'
+    | '/overview'
     | '/reset-password'
-    | '/_authenticated/analytics'
-    | '/_authenticated/configuracion'
-    | '/_authenticated/destinos'
-    | '/_authenticated/dispositivos'
-    | '/_authenticated/establecimientos'
-    | '/_authenticated/inicio'
-    | '/_authenticated/inventario'
-    | '/_authenticated/lotes'
-    | '/_authenticated/overview'
-    | '/_authenticated/sucursales'
+    | '/sucursales'
+    | '/admin/_authenticated'
     | '/n/$code'
+    | '/admin/'
+    | '/admin/_authenticated/analytics'
+    | '/admin/_authenticated/configuracion'
+    | '/admin/_authenticated/destinos'
+    | '/admin/_authenticated/dispositivos'
+    | '/admin/_authenticated/establecimientos'
+    | '/admin/_authenticated/inicio'
+    | '/admin/_authenticated/inventario'
+    | '/admin/_authenticated/lotes'
+    | '/admin/_authenticated/sucursales'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   CodeRoute: typeof CodeRoute
+  AnalyticsRoute: typeof AnalyticsRoute
   AuthRoute: typeof AuthRoute
+  ConfiguracionRoute: typeof ConfiguracionRoute
+  DestinosRoute: typeof DestinosRoute
+  DispositivosRoute: typeof DispositivosRoute
+  EstablecimientosRoute: typeof EstablecimientosRoute
+  InicioRoute: typeof InicioRoute
+  InventarioRoute: typeof InventarioRoute
+  LotesRoute: typeof LotesRoute
+  OverviewRoute: typeof OverviewRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  SucursalesRoute: typeof SucursalesRoute
+  AdminAuthenticatedRouteRoute: typeof AdminAuthenticatedRouteRouteWithChildren
   NCodeRoute: typeof NCodeRoute
+  AdminIndexRoute: typeof AdminIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -242,11 +381,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CodeRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated': {
-      id: '/_authenticated'
-      path: ''
-      fullPath: '/'
-      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+    '/analytics': {
+      id: '/analytics'
+      path: '/analytics'
+      fullPath: '/analytics'
+      preLoaderRoute: typeof AnalyticsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -256,6 +395,62 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/configuracion': {
+      id: '/configuracion'
+      path: '/configuracion'
+      fullPath: '/configuracion'
+      preLoaderRoute: typeof ConfiguracionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/destinos': {
+      id: '/destinos'
+      path: '/destinos'
+      fullPath: '/destinos'
+      preLoaderRoute: typeof DestinosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dispositivos': {
+      id: '/dispositivos'
+      path: '/dispositivos'
+      fullPath: '/dispositivos'
+      preLoaderRoute: typeof DispositivosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/establecimientos': {
+      id: '/establecimientos'
+      path: '/establecimientos'
+      fullPath: '/establecimientos'
+      preLoaderRoute: typeof EstablecimientosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/inicio': {
+      id: '/inicio'
+      path: '/inicio'
+      fullPath: '/inicio'
+      preLoaderRoute: typeof InicioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/inventario': {
+      id: '/inventario'
+      path: '/inventario'
+      fullPath: '/inventario'
+      preLoaderRoute: typeof InventarioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lotes': {
+      id: '/lotes'
+      path: '/lotes'
+      fullPath: '/lotes'
+      preLoaderRoute: typeof LotesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/overview': {
+      id: '/overview'
+      path: '/overview'
+      fullPath: '/overview'
+      preLoaderRoute: typeof OverviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reset-password': {
       id: '/reset-password'
       path: '/reset-password'
@@ -263,75 +458,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/analytics': {
-      id: '/_authenticated/analytics'
-      path: '/analytics'
-      fullPath: '/analytics'
-      preLoaderRoute: typeof AuthenticatedAnalyticsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/configuracion': {
-      id: '/_authenticated/configuracion'
-      path: '/configuracion'
-      fullPath: '/configuracion'
-      preLoaderRoute: typeof AuthenticatedConfiguracionRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/destinos': {
-      id: '/_authenticated/destinos'
-      path: '/destinos'
-      fullPath: '/destinos'
-      preLoaderRoute: typeof AuthenticatedDestinosRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/dispositivos': {
-      id: '/_authenticated/dispositivos'
-      path: '/dispositivos'
-      fullPath: '/dispositivos'
-      preLoaderRoute: typeof AuthenticatedDispositivosRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/establecimientos': {
-      id: '/_authenticated/establecimientos'
-      path: '/establecimientos'
-      fullPath: '/establecimientos'
-      preLoaderRoute: typeof AuthenticatedEstablecimientosRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/inicio': {
-      id: '/_authenticated/inicio'
-      path: '/inicio'
-      fullPath: '/inicio'
-      preLoaderRoute: typeof AuthenticatedInicioRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/inventario': {
-      id: '/_authenticated/inventario'
-      path: '/inventario'
-      fullPath: '/inventario'
-      preLoaderRoute: typeof AuthenticatedInventarioRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/lotes': {
-      id: '/_authenticated/lotes'
-      path: '/lotes'
-      fullPath: '/lotes'
-      preLoaderRoute: typeof AuthenticatedLotesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/overview': {
-      id: '/_authenticated/overview'
-      path: '/overview'
-      fullPath: '/overview'
-      preLoaderRoute: typeof AuthenticatedOverviewRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/sucursales': {
-      id: '/_authenticated/sucursales'
+    '/sucursales': {
+      id: '/sucursales'
       path: '/sucursales'
       fullPath: '/sucursales'
-      preLoaderRoute: typeof AuthenticatedSucursalesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+      preLoaderRoute: typeof SucursalesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/admin'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/_authenticated': {
+      id: '/admin/_authenticated'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminAuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/n/$code': {
       id: '/n/$code'
@@ -340,45 +486,121 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/_authenticated/analytics': {
+      id: '/admin/_authenticated/analytics'
+      path: '/analytics'
+      fullPath: '/admin/analytics'
+      preLoaderRoute: typeof AdminAuthenticatedAnalyticsRouteImport
+      parentRoute: typeof AdminAuthenticatedRouteRoute
+    }
+    '/admin/_authenticated/configuracion': {
+      id: '/admin/_authenticated/configuracion'
+      path: '/configuracion'
+      fullPath: '/admin/configuracion'
+      preLoaderRoute: typeof AdminAuthenticatedConfiguracionRouteImport
+      parentRoute: typeof AdminAuthenticatedRouteRoute
+    }
+    '/admin/_authenticated/destinos': {
+      id: '/admin/_authenticated/destinos'
+      path: '/destinos'
+      fullPath: '/admin/destinos'
+      preLoaderRoute: typeof AdminAuthenticatedDestinosRouteImport
+      parentRoute: typeof AdminAuthenticatedRouteRoute
+    }
+    '/admin/_authenticated/dispositivos': {
+      id: '/admin/_authenticated/dispositivos'
+      path: '/dispositivos'
+      fullPath: '/admin/dispositivos'
+      preLoaderRoute: typeof AdminAuthenticatedDispositivosRouteImport
+      parentRoute: typeof AdminAuthenticatedRouteRoute
+    }
+    '/admin/_authenticated/establecimientos': {
+      id: '/admin/_authenticated/establecimientos'
+      path: '/establecimientos'
+      fullPath: '/admin/establecimientos'
+      preLoaderRoute: typeof AdminAuthenticatedEstablecimientosRouteImport
+      parentRoute: typeof AdminAuthenticatedRouteRoute
+    }
+    '/admin/_authenticated/inicio': {
+      id: '/admin/_authenticated/inicio'
+      path: '/inicio'
+      fullPath: '/admin/inicio'
+      preLoaderRoute: typeof AdminAuthenticatedInicioRouteImport
+      parentRoute: typeof AdminAuthenticatedRouteRoute
+    }
+    '/admin/_authenticated/inventario': {
+      id: '/admin/_authenticated/inventario'
+      path: '/inventario'
+      fullPath: '/admin/inventario'
+      preLoaderRoute: typeof AdminAuthenticatedInventarioRouteImport
+      parentRoute: typeof AdminAuthenticatedRouteRoute
+    }
+    '/admin/_authenticated/lotes': {
+      id: '/admin/_authenticated/lotes'
+      path: '/lotes'
+      fullPath: '/admin/lotes'
+      preLoaderRoute: typeof AdminAuthenticatedLotesRouteImport
+      parentRoute: typeof AdminAuthenticatedRouteRoute
+    }
+    '/admin/_authenticated/sucursales': {
+      id: '/admin/_authenticated/sucursales'
+      path: '/sucursales'
+      fullPath: '/admin/sucursales'
+      preLoaderRoute: typeof AdminAuthenticatedSucursalesRouteImport
+      parentRoute: typeof AdminAuthenticatedRouteRoute
+    }
   }
 }
 
-interface AuthenticatedRouteRouteChildren {
-  AuthenticatedAnalyticsRoute: typeof AuthenticatedAnalyticsRoute
-  AuthenticatedConfiguracionRoute: typeof AuthenticatedConfiguracionRoute
-  AuthenticatedDestinosRoute: typeof AuthenticatedDestinosRoute
-  AuthenticatedDispositivosRoute: typeof AuthenticatedDispositivosRoute
-  AuthenticatedEstablecimientosRoute: typeof AuthenticatedEstablecimientosRoute
-  AuthenticatedInicioRoute: typeof AuthenticatedInicioRoute
-  AuthenticatedInventarioRoute: typeof AuthenticatedInventarioRoute
-  AuthenticatedLotesRoute: typeof AuthenticatedLotesRoute
-  AuthenticatedOverviewRoute: typeof AuthenticatedOverviewRoute
-  AuthenticatedSucursalesRoute: typeof AuthenticatedSucursalesRoute
+interface AdminAuthenticatedRouteRouteChildren {
+  AdminAuthenticatedAnalyticsRoute: typeof AdminAuthenticatedAnalyticsRoute
+  AdminAuthenticatedConfiguracionRoute: typeof AdminAuthenticatedConfiguracionRoute
+  AdminAuthenticatedDestinosRoute: typeof AdminAuthenticatedDestinosRoute
+  AdminAuthenticatedDispositivosRoute: typeof AdminAuthenticatedDispositivosRoute
+  AdminAuthenticatedEstablecimientosRoute: typeof AdminAuthenticatedEstablecimientosRoute
+  AdminAuthenticatedInicioRoute: typeof AdminAuthenticatedInicioRoute
+  AdminAuthenticatedInventarioRoute: typeof AdminAuthenticatedInventarioRoute
+  AdminAuthenticatedLotesRoute: typeof AdminAuthenticatedLotesRoute
+  AdminAuthenticatedSucursalesRoute: typeof AdminAuthenticatedSucursalesRoute
 }
 
-const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
-  AuthenticatedAnalyticsRoute: AuthenticatedAnalyticsRoute,
-  AuthenticatedConfiguracionRoute: AuthenticatedConfiguracionRoute,
-  AuthenticatedDestinosRoute: AuthenticatedDestinosRoute,
-  AuthenticatedDispositivosRoute: AuthenticatedDispositivosRoute,
-  AuthenticatedEstablecimientosRoute: AuthenticatedEstablecimientosRoute,
-  AuthenticatedInicioRoute: AuthenticatedInicioRoute,
-  AuthenticatedInventarioRoute: AuthenticatedInventarioRoute,
-  AuthenticatedLotesRoute: AuthenticatedLotesRoute,
-  AuthenticatedOverviewRoute: AuthenticatedOverviewRoute,
-  AuthenticatedSucursalesRoute: AuthenticatedSucursalesRoute,
-}
+const AdminAuthenticatedRouteRouteChildren: AdminAuthenticatedRouteRouteChildren =
+  {
+    AdminAuthenticatedAnalyticsRoute: AdminAuthenticatedAnalyticsRoute,
+    AdminAuthenticatedConfiguracionRoute: AdminAuthenticatedConfiguracionRoute,
+    AdminAuthenticatedDestinosRoute: AdminAuthenticatedDestinosRoute,
+    AdminAuthenticatedDispositivosRoute: AdminAuthenticatedDispositivosRoute,
+    AdminAuthenticatedEstablecimientosRoute:
+      AdminAuthenticatedEstablecimientosRoute,
+    AdminAuthenticatedInicioRoute: AdminAuthenticatedInicioRoute,
+    AdminAuthenticatedInventarioRoute: AdminAuthenticatedInventarioRoute,
+    AdminAuthenticatedLotesRoute: AdminAuthenticatedLotesRoute,
+    AdminAuthenticatedSucursalesRoute: AdminAuthenticatedSucursalesRoute,
+  }
 
-const AuthenticatedRouteRouteWithChildren =
-  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+const AdminAuthenticatedRouteRouteWithChildren =
+  AdminAuthenticatedRouteRoute._addFileChildren(
+    AdminAuthenticatedRouteRouteChildren,
+  )
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   CodeRoute: CodeRoute,
+  AnalyticsRoute: AnalyticsRoute,
   AuthRoute: AuthRoute,
+  ConfiguracionRoute: ConfiguracionRoute,
+  DestinosRoute: DestinosRoute,
+  DispositivosRoute: DispositivosRoute,
+  EstablecimientosRoute: EstablecimientosRoute,
+  InicioRoute: InicioRoute,
+  InventarioRoute: InventarioRoute,
+  LotesRoute: LotesRoute,
+  OverviewRoute: OverviewRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  SucursalesRoute: SucursalesRoute,
+  AdminAuthenticatedRouteRoute: AdminAuthenticatedRouteRouteWithChildren,
   NCodeRoute: NCodeRoute,
+  AdminIndexRoute: AdminIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,4 +1,7 @@
-import { createFileRoute } from '@tanstack/react-router';
-import { pageHead } from '@/lib/admin/meta';
-import { Auth } from '@/components/admin/auth';
-export const Route=createFileRoute('/auth')({head:()=>pageHead('Acceso privado','Acceso del equipo interno de NOMAA.'),component:Auth});
+import { createFileRoute, redirect } from "@tanstack/react-router";
+// Compatibility alias: the official internal access is /admin.
+export const Route = createFileRoute("/auth")({
+  beforeLoad: () => {
+    throw redirect({ to: "/admin", statusCode: 301 });
+  },
+});

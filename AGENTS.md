@@ -37,7 +37,8 @@ use the editor.
 - Resolve physical plate links in the public server route /$code and preserve legacy /n/$code links: privileged read limited to status and destination, event logged server-side; link host comes only from VITE_PUBLIC_LINK_BASE. Physical codes are immutable strings from 000001 through 9999999 and are never reused.
 - Record inventory movements only through the record_inventory_movement database function, which enforces role and valid state transitions.
 - Reserve physical codes and import plates through database functions that validate the whole operation before writing; lot exports always use the permanent go.nomaa.app URL and imports never overwrite existing plates.
-- INICIO (/inicio) is the home: a full-screen MapLibre map on the keyless OpenFreeMap dark style; old /overview redirects there. Why: real geography without API keys.
+- / is the public commercial landing (no private data, contact CTA only from salesContactUrl). The private panel lives under /admin (sign-in at /admin, protected pages in routes/admin/_authenticated); old root panel paths, /overview and /auth are 301 redirects. Why: owner separated public brand from internal tool.
+- INICIO (/admin/inicio) is the panel home: a full-screen MapLibre map on the keyless OpenFreeMap dark style. Why: real geography without API keys.
 - Map pins come only from devices whose branch has stored coordinates; ambient canvas effects never encode business data. Why: never invent locations or activity.
 - INICIO groups devices into one map point per branch (GeoJSON source with clustering), never offsetting stored coordinates. Why: overlapping pins and fake positions.
 - Per-device redirect activity comes from the device_activity() SQL aggregate, not row scans. Why: correct at any event volume.

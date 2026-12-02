@@ -157,3 +157,39 @@
  .inicio-pending, .inicio-card { left:12px; right:12px; top:auto; bottom:12px; width:auto; max-height:70svh; overflow-y:auto; }
 }
 @media(prefers-reduced-motion:reduce) { .inicio-hud,.inicio-metrics .metric { animation:none; opacity:1; transform:none; } .inicio-controls { transform:translateY(-50%); } .inicio-map { transition:none; } }
+
+/* Public landing (scoped to .landing; the admin panel styles are untouched). */
+.landing { --lp-serif: "Instrument Serif", Georgia, serif; min-height:100svh; background:var(--background); color:var(--foreground); scroll-behavior:smooth; }
+html:has(.landing) { scroll-behavior:smooth; }
+.landing em { font-family:var(--lp-serif); font-style:italic; font-weight:400; color:var(--primary); letter-spacing:0; }
+.lp-container { width:100%; max-width:1200px; margin:0 auto; padding:0 20px; }
+@media (min-width:768px){ .lp-container{ padding:0 32px; } }
+.lp-header { position:sticky; top:0; z-index:30; border-bottom:1px solid var(--border); background:color-mix(in oklab, var(--background) 82%, transparent); backdrop-filter:blur(12px); }
+.lp-eyebrow { font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--muted-foreground); }
+.lp-display { font-size:clamp(2.6rem, 6.4vw, 5.2rem); line-height:1.02; font-weight:700; letter-spacing:-.035em; }
+.lp-h2 { font-size:clamp(2rem, 4.2vw, 3.3rem); line-height:1.06; font-weight:700; letter-spacing:-.03em; }
+.lp-section { padding:88px 0; scroll-margin-top:64px; }
+@media (min-width:1024px){ .lp-section{ padding:120px 0; } }
+.landing section[id] { scroll-margin-top:64px; }
+.lp-btn { display:inline-flex; align-items:center; gap:10px; height:48px; padding:0 22px; border-radius:999px; font-size:14px; font-weight:600; transition:transform .2s, background .2s, border-color .2s; }
+.lp-btn:hover { transform:translateY(-1px); }
+.lp-btn-primary { background:var(--primary); color:var(--primary-foreground); box-shadow:0 12px 32px -14px var(--primary); }
+.lp-btn-ghost { border:1px solid var(--border); }
+.lp-btn-ghost:hover { border-color:var(--muted-foreground); }
+.lp-card { border:1px solid var(--border); border-radius:14px; background:color-mix(in oklab, var(--card) 70%, transparent); }
+.lp-hover { transition:border-color .25s, transform .25s; }
+.lp-hover:hover { border-color:color-mix(in oklab, var(--primary) 55%, var(--border)); transform:translateY(-2px); }
+.lp-icon { display:grid; place-items:center; width:40px; height:40px; border-radius:10px; background:color-mix(in oklab, var(--primary) 14%, transparent); color:var(--primary); }
+.lp-hero-media { position:relative; aspect-ratio:4/5; border-radius:20px; overflow:hidden; border:1px solid var(--border); max-width:520px; justify-self:center; width:100%; }
+.lp-caption { position:absolute; left:16px; bottom:16px; font-size:11px; padding:6px 12px; border-radius:999px; background:color-mix(in oklab, var(--background) 75%, transparent); backdrop-filter:blur(8px); }
+.lp-pulse { position:absolute; left:39%; top:62%; width:64px; height:64px; margin:-32px; border-radius:999px; border:1px solid var(--primary); animation:lp-pulse 2.6s ease-out infinite; pointer-events:none; }
+@keyframes lp-pulse { 0%{ transform:scale(.6); opacity:.9; } 100%{ transform:scale(2.2); opacity:0; } }
+.lp-rise { animation:lp-rise .8s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes lp-rise { from{ opacity:0; transform:translateY(16px); } to{ opacity:1; transform:none; } }
+.lp-swap { animation:lp-rise .45s ease both; }
+.lp-chip { display:inline-flex; align-items:center; gap:8px; height:36px; padding:0 14px; border-radius:999px; border:1px solid var(--border); font-size:13px; transition:all .2s; }
+.lp-chip.active { background:var(--primary); border-color:var(--primary); color:var(--primary-foreground); }
+.lp-feature { background:radial-gradient(60% 80% at 80% 50%, color-mix(in oklab, var(--primary) 14%, transparent), transparent 70%); border-top:1px solid var(--border); border-bottom:1px solid var(--border); }
+.lp-dot { width:9px; height:9px; border-radius:99px; background:var(--secondary); }
+.lp-cta { text-align:center; padding:72px 24px; border-radius:24px; border:1px solid var(--border); background:radial-gradient(70% 120% at 50% 0%, color-mix(in oklab, var(--primary) 22%, transparent), transparent 70%); }
+@media (prefers-reduced-motion: reduce){ .lp-rise,.lp-swap,.lp-pulse{ animation:none; } .lp-btn:hover,.lp-hover:hover{ transform:none; } html:has(.landing){ scroll-behavior:auto; } }

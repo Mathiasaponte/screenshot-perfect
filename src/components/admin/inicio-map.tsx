@@ -674,7 +674,7 @@ export function InicioMap() {
               {unplaced.filter((d) => !d.branch_id).length} dispositivos sin sucursal asignada.
             </p>
           )}
-          <Link to="/sucursales" className="inicio-link mt-4">
+          <Link to="/admin/sucursales" className="inicio-link mt-4">
             Completar en Sucursales
             <ArrowUpRight size={12} />
           </Link>
@@ -754,7 +754,7 @@ export function InicioMap() {
                 <dt>Última actividad</dt>
                 <dd>{timeLabel(activity.data?.last[device.id] ?? null)}</dd>
               </dl>
-              <Link to="/dispositivos" className="inicio-link mt-4">
+              <Link to="/admin/dispositivos" className="inicio-link mt-4">
                 Abrir registro completo
                 <ArrowUpRight size={12} />
               </Link>

@@ -24,15 +24,15 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { workspaceOptions } from "@/lib/admin/query";
 const navigation = [
-  { to: "/inicio", label: "Inicio", icon: LayoutDashboard },
-  { to: "/establecimientos", label: "Establecimientos", icon: Building2 },
-  { to: "/sucursales", label: "Sucursales", icon: MapPin },
-  { to: "/dispositivos", label: "Placas", icon: Cpu },
-  { to: "/lotes", label: "Lotes", icon: Layers3 },
-  { to: "/destinos", label: "Destinos", icon: Link2 },
-  { to: "/analytics", label: "Analytics", icon: ChartNoAxesCombined },
-  { to: "/inventario", label: "Inventario", icon: Package },
-  { to: "/configuracion", label: "Configuración", icon: Settings2 },
+  { to: "/admin/inicio", label: "Inicio", icon: LayoutDashboard },
+  { to: "/admin/establecimientos", label: "Establecimientos", icon: Building2 },
+  { to: "/admin/sucursales", label: "Sucursales", icon: MapPin },
+  { to: "/admin/dispositivos", label: "Placas", icon: Cpu },
+  { to: "/admin/lotes", label: "Lotes", icon: Layers3 },
+  { to: "/admin/destinos", label: "Destinos", icon: Link2 },
+  { to: "/admin/analytics", label: "Analytics", icon: ChartNoAxesCombined },
+  { to: "/admin/inventario", label: "Inventario", icon: Package },
+  { to: "/admin/configuracion", label: "Configuración", icon: Settings2 },
 ] as const;
 export function Brand({ compact = false }: { compact?: boolean }) {
   return (
@@ -59,7 +59,7 @@ export function AdminShell() {
   const profile = data.profiles.find((p) => p.id === data.userId);
   const role = data.roles.find((r) => r.user_id === data.userId)?.role;
   const current = navigation.find((n) => n.to === path);
-  const immersive = path === "/inicio";
+  const immersive = path === "/admin/inicio";
   const compact = collapsed || immersive;
   const initials = (profile?.full_name || profile?.email || "AT").slice(0, 2).toUpperCase();
   return (
@@ -91,7 +91,7 @@ export function AdminShell() {
           {navigation.map((item) => (
             <div
               key={item.to}
-              className={item.to === "/configuracion" ? "pt-6 mt-5 border-t border-border" : ""}
+              className={item.to === "/admin/configuracion" ? "pt-6 mt-5 border-t border-border" : ""}
             >
               <Link
                 to={item.to}
