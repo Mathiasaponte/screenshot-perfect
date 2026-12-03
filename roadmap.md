@@ -12,3 +12,13 @@
 - [x] Conectar "Solicitar información" a WhatsApp (+52 55 5435 8319).
 - [ ] Verificar go.nomaa.app respondiendo directamente (requiere quitar nomaa.app como dominio principal).
 - [ ] Protección contra peticiones masivas en los enlaces públicos antes de distribuir placas.
+
+## Documento maestro — diciembre de 2026
+- [x] Auditar estado actual: 152 pruebas ejecutadas, navegación Owner de diez módulos y revisión de permisos SQL.
+- [ ] Corregir mapa: todas las sucursales válidas, clusters de sucursales, estados independientes y ficha de prueba solo para Nuestra casa.
+- [ ] Integrar acciones contextuales de escritorio, teclado y móvil en registros, lotes, inventario y mapa.
+- [ ] Completar verificaciones de formularios y persistencia sin introducir datos ficticios en producción; requiere entorno aislado.
+- [ ] Completar revisión de seguridad y redirecciones; protección a medida autorizada, sin cambiar dominios sin autorización específica.
+- [ ] Corregir revisión de formato, documentar NOMAA y preparar CI reproducible sin secretos.
+- [ ] Rediseñar landing clara con fotografías reales y contacto centralizado; logotipo AVIF recibido y verificado, oferta de $249 MXN confirmada vigente.
+- [ ] Verificar escritorio/móvil, elaborar informe final y distinguir código probado de producción; no publicar automáticamente.
