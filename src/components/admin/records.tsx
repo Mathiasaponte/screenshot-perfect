@@ -31,6 +31,7 @@ import { RecordEditor, tableLabels, type RecordRow } from "./record-editor";
 import { QrDialog } from "./qr-dialog";
 import { PlateTrace } from "./plate-trace";
 import { Empty, PageHeading, Section, Status, dateLabel, ExternalUrl } from "./common";
+import { ContextActions, RecordActions, type RecordAction } from "./context-actions";
 const titles = {
   businesses: "Establecimientos",
   branches: "Sucursales",
@@ -120,6 +121,48 @@ export function Records({
         : table === "devices"
           ? ["Placa", "Negocio / sucursal", "Lote", "URL permanente", "Estado", "Destino"]
           : ["Placa", "Destino actual", "Tipo de destino", "Actualización"];
+  const actionsFor = (row: RecordRow): RecordAction[] => [
+    {
+      label: table === "destinations" ? "Ver historial" : "Consultar registro",
+      icon: Eye,
+      run: () => setDetail(row),
+    },
+    { label: "Editar registro", icon: Pencil, run: () => setEditor({ row }) },
+    ...(table === "devices"
+      ? [
+          {
+            label: "Generar QR",
+            icon: QrCode,
+            run: () =>
+              setQr({
+                code: String(row["physical_code"] ?? row["internal_code"]),
+                publicCode: String(row["public_code"]),
+                physicalCode: row["physical_code"] as string | null,
+              }),
+          },
+          ...(!row["retired_at"] && row["status"] !== "desactivado"
+            ? [
+                {
+                  label: "Inactivar placa",
+                  icon: Power,
+                  run: () => setDeactivate({ row, retire: false }),
+                  destructive: true,
+                },
+              ]
+            : []),
+          ...(!row["retired_at"]
+            ? [
+                {
+                  label: "Dar placa de baja",
+                  icon: Ban,
+                  run: () => setDeactivate({ row, retire: true }),
+                  destructive: true,
+                },
+              ]
+            : []),
+        ]
+      : []),
+  ];
   async function confirmDeactivate() {
     if (!deactivate) return;
     setBusy(true);
@@ -224,179 +267,187 @@ export function Records({
               </thead>
               <tbody>
                 {visible.map((row) => (
-                  <tr key={String(row["id"])}>
-                    {table === "businesses" ? (
-                      <>
-                        <td>
-                          <p className="font-medium">{row["name"]}</p>
-                          <p className="text-[10px] text-muted-foreground mt-1">
-                            {row["email"] || "Sin correo"}
-                          </p>
-                        </td>
-                        <td className="text-muted-foreground">{row["category"] || "—"}</td>
-                        <td>
-                          <p>{row["contact_name"] || "—"}</p>
-                          <p className="text-[10px] text-muted-foreground mt-1">
-                            {row["phone"] || "—"}
-                          </p>
-                        </td>
-                        <td>
-                          <Status status={String(row["status"])} />
-                        </td>
-                        <td className="text-muted-foreground">
-                          {dateLabel(String(row["created_at"]))}
-                        </td>
-                      </>
-                    ) : table === "branches" ? (
-                      <>
-                        <td className="font-medium">{row["name"]}</td>
-                        <td>{businessName(row["business_id"])}</td>
-                        <td className="text-muted-foreground">{row["city"] || "—"}</td>
-                        <td className="max-w-52 truncate text-muted-foreground">
-                          {row["address"] || "—"}
-                        </td>
-                        <td>
-                          <Status status={String(row["status"])} />
-                        </td>
-                      </>
-                    ) : table === "devices" ? (
-                      <>
-                        <td>
-                          <p className="font-mono text-primary font-medium">
-                            {String(row["physical_code"] ?? row["internal_code"])}
-                          </p>
-                          <p className="text-[9px] text-muted-foreground mt-1">
-                            {String(row["internal_code"])} · {dateLabel(String(row["created_at"]))}
-                          </p>
-                        </td>
-                        <td>
-                          <p>{businessName(row["business_id"])}</p>
-                          <p className="text-[10px] text-muted-foreground mt-1">
-                            {branchName(row["branch_id"])}
-                          </p>
-                        </td>
-                        <td className="text-muted-foreground">
-                          {data.lots.find((l) => l.id === row["lot_id"])?.code ?? "Individual"}
-                        </td>
-                        <td className="max-w-56">
-                          <span
-                            className="block truncate font-mono text-[10px] text-muted-foreground"
-                            title={devicePermanentUrl({
-                              physical_code: row["physical_code"] as string | null,
-                              public_code: String(row["public_code"]),
-                            })}
+                  <ContextActions key={String(row["id"])} actions={actionsFor(row)}>
+                    <tr>
+                      {table === "businesses" ? (
+                        <>
+                          <td>
+                            <p className="font-medium">{row["name"]}</p>
+                            <p className="text-[10px] text-muted-foreground mt-1">
+                              {row["email"] || "Sin correo"}
+                            </p>
+                          </td>
+                          <td className="text-muted-foreground">{row["category"] || "—"}</td>
+                          <td>
+                            <p>{row["contact_name"] || "—"}</p>
+                            <p className="text-[10px] text-muted-foreground mt-1">
+                              {row["phone"] || "—"}
+                            </p>
+                          </td>
+                          <td>
+                            <Status status={String(row["status"])} />
+                          </td>
+                          <td className="text-muted-foreground">
+                            {dateLabel(String(row["created_at"]))}
+                          </td>
+                        </>
+                      ) : table === "branches" ? (
+                        <>
+                          <td className="font-medium">{row["name"]}</td>
+                          <td>{businessName(row["business_id"])}</td>
+                          <td className="text-muted-foreground">{row["city"] || "—"}</td>
+                          <td className="max-w-52 truncate text-muted-foreground">
+                            {row["address"] || "—"}
+                          </td>
+                          <td>
+                            <Status status={String(row["status"])} />
+                          </td>
+                        </>
+                      ) : table === "devices" ? (
+                        <>
+                          <td>
+                            <p className="font-mono text-primary font-medium">
+                              {String(row["physical_code"] ?? row["internal_code"])}
+                            </p>
+                            <p className="text-[9px] text-muted-foreground mt-1">
+                              {String(row["internal_code"])} ·{" "}
+                              {dateLabel(String(row["created_at"]))}
+                            </p>
+                          </td>
+                          <td>
+                            <p>{businessName(row["business_id"])}</p>
+                            <p className="text-[10px] text-muted-foreground mt-1">
+                              {branchName(row["branch_id"])}
+                            </p>
+                          </td>
+                          <td className="text-muted-foreground">
+                            {data.lots.find((l) => l.id === row["lot_id"])?.code ?? "Individual"}
+                          </td>
+                          <td className="max-w-56">
+                            <span
+                              className="block truncate font-mono text-[10px] text-muted-foreground"
+                              title={devicePermanentUrl({
+                                physical_code: row["physical_code"] as string | null,
+                                public_code: String(row["public_code"]),
+                              })}
+                            >
+                              {devicePermanentUrl({
+                                physical_code: row["physical_code"] as string | null,
+                                public_code: String(row["public_code"]),
+                              })}
+                            </span>
+                            <span className="text-[9px] text-muted-foreground">
+                              Activación: {dateLabel(row["installed_at"] as string | null)}
+                            </span>
+                            <span className="block text-[9px] text-muted-foreground">
+                              Recepción: {dateLabel(row["received_at"] as string | null)}
+                            </span>
+                          </td>
+                          <td>
+                            <Status status={rowStatus(row)} />
+                          </td>
+                          <td>
+                            {(() => {
+                              const d = data.destinations.find((d) => d.device_id === row["id"]);
+                              return d ? (
+                                <>
+                                  <ExternalUrl url={d.destination_url} />
+                                  {needsInstallation(String(row["status"]), true) && (
+                                    <p className="text-[10px] text-warning mt-1">
+                                      Falta registrar Instalación para activar el enlace
+                                    </p>
+                                  )}
+                                </>
+                              ) : (
+                                <span className="text-muted-foreground text-[10px]">
+                                  Sin destino
+                                </span>
+                              );
+                            })()}
+                          </td>
+                        </>
+                      ) : (
+                        <>
+                          <td className="font-mono text-primary">{deviceName(row["device_id"])}</td>
+                          <td>
+                            <ExternalUrl url={String(row["destination_url"])} />
+                          </td>
+                          <td className="text-muted-foreground">{row["destination_type"]}</td>
+                          <td className="text-muted-foreground">
+                            {dateLabel(String(row["updated_at"]))}
+                          </td>
+                        </>
+                      )}
+                      <td>
+                        <div className="flex justify-end gap-1">
+                          <RecordActions actions={actionsFor(row)} />
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            title={
+                              table === "destinations" ? "Ver historial" : "Consultar registro"
+                            }
+                            aria-label={
+                              table === "destinations" ? "Ver historial" : "Consultar registro"
+                            }
+                            onClick={() => setDetail(row)}
                           >
-                            {devicePermanentUrl({
-                              physical_code: row["physical_code"] as string | null,
-                              public_code: String(row["public_code"]),
-                            })}
-                          </span>
-                          <span className="text-[9px] text-muted-foreground">
-                            Activación: {dateLabel(row["installed_at"] as string | null)}
-                          </span>
-                          <span className="block text-[9px] text-muted-foreground">
-                            Recepción: {dateLabel(row["received_at"] as string | null)}
-                          </span>
-                        </td>
-                        <td>
-                          <Status status={rowStatus(row)} />
-                        </td>
-                        <td>
-                          {(() => {
-                            const d = data.destinations.find((d) => d.device_id === row["id"]);
-                            return d ? (
-                              <>
-                                <ExternalUrl url={d.destination_url} />
-                                {needsInstallation(String(row["status"]), true) && (
-                                  <p className="text-[10px] text-warning mt-1">
-                                    Falta registrar Instalación para activar el enlace
-                                  </p>
-                                )}
-                              </>
-                            ) : (
-                              <span className="text-muted-foreground text-[10px]">Sin destino</span>
-                            );
-                          })()}
-                        </td>
-                      </>
-                    ) : (
-                      <>
-                        <td className="font-mono text-primary">{deviceName(row["device_id"])}</td>
-                        <td>
-                          <ExternalUrl url={String(row["destination_url"])} />
-                        </td>
-                        <td className="text-muted-foreground">{row["destination_type"]}</td>
-                        <td className="text-muted-foreground">
-                          {dateLabel(String(row["updated_at"]))}
-                        </td>
-                      </>
-                    )}
-                    <td>
-                      <div className="flex justify-end gap-1">
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          title={table === "destinations" ? "Ver historial" : "Consultar registro"}
-                          aria-label={
-                            table === "destinations" ? "Ver historial" : "Consultar registro"
-                          }
-                          onClick={() => setDetail(row)}
-                        >
-                          {table === "destinations" ? <History /> : <Eye />}
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          title="Editar registro"
-                          aria-label="Editar registro"
-                          onClick={() => setEditor({ row })}
-                        >
-                          <Pencil />
-                        </Button>
-                        {table === "devices" && (
-                          <>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              title="Generar QR"
-                              aria-label="Generar QR"
-                              onClick={() =>
-                                setQr({
-                                  code: String(row["physical_code"] ?? row["internal_code"]),
-                                  publicCode: String(row["public_code"]),
-                                  physicalCode: row["physical_code"] as string | null,
-                                })
-                              }
-                            >
-                              <QrCode />
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              title="Inactivar placa temporalmente"
-                              aria-label="Inactivar placa"
-                              disabled={
-                                row["status"] === "desactivado" || Boolean(row["retired_at"])
-                              }
-                              onClick={() => setDeactivate({ row, retire: false })}
-                            >
-                              <Power />
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              title="Dar placa de baja definitiva"
-                              aria-label="Dar placa de baja"
-                              disabled={Boolean(row["retired_at"])}
-                              onClick={() => setDeactivate({ row, retire: true })}
-                            >
-                              <Ban />
-                            </Button>
-                          </>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
+                            {table === "destinations" ? <History /> : <Eye />}
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            title="Editar registro"
+                            aria-label="Editar registro"
+                            onClick={() => setEditor({ row })}
+                          >
+                            <Pencil />
+                          </Button>
+                          {table === "devices" && (
+                            <>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                title="Generar QR"
+                                aria-label="Generar QR"
+                                onClick={() =>
+                                  setQr({
+                                    code: String(row["physical_code"] ?? row["internal_code"]),
+                                    publicCode: String(row["public_code"]),
+                                    physicalCode: row["physical_code"] as string | null,
+                                  })
+                                }
+                              >
+                                <QrCode />
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                title="Inactivar placa temporalmente"
+                                aria-label="Inactivar placa"
+                                disabled={
+                                  row["status"] === "desactivado" || Boolean(row["retired_at"])
+                                }
+                                onClick={() => setDeactivate({ row, retire: false })}
+                              >
+                                <Power />
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                title="Dar placa de baja definitiva"
+                                aria-label="Dar placa de baja"
+                                disabled={Boolean(row["retired_at"])}
+                                onClick={() => setDeactivate({ row, retire: true })}
+                              >
+                                <Ban />
+                              </Button>
+                            </>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  </ContextActions>
                 ))}
               </tbody>
             </table>

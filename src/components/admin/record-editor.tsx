@@ -45,13 +45,15 @@ export function RecordEditor({
   row,
   data,
   onClose,
+  initialValues,
 }: {
   table: EditableTable;
   row: RecordRow | null;
   data: Workspace;
   onClose: () => void;
+  initialValues?: RecordRow;
 }) {
-  const [values, setValues] = useState<RecordRow>({ ...row });
+  const [values, setValues] = useState<RecordRow>({ ...initialValues, ...row });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const queryClient = useQueryClient();

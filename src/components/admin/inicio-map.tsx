@@ -3,11 +3,31 @@ import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Map as MapLibreMap, GeoJSONSource, MapLayerMouseEvent } from "maplibre-gl";
-import { ArrowLeft, ArrowUpRight, Crosshair, List, Minus, Plus, X } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  Crosshair,
+  List,
+  Minus,
+  Plus,
+  X,
+  Pencil,
+  MapPin,
+} from "lucide-react";
 import { workspaceOptions } from "@/lib/admin/query";
 import { getDeviceActivity } from "@/lib/admin/admin.functions";
 import { Status, dateLabel } from "./common";
 import { STATUS_ORDER, dominantStatus } from "@/lib/admin/rules";
+import {
+  branchFeatures,
+  branchMapState,
+  hasValidCoordinates,
+  isTestBranch,
+} from "@/lib/admin/map-locations";
+import { Button } from "@/components/ui/button";
+import { ContextActions, RecordActions } from "./context-actions";
+import { RecordEditor, type RecordRow } from "./record-editor";
+import { canAdmin } from "@/lib/admin/permissions";
 
 const CANCUN: [number, number] = [-86.8466, 21.1419];
 const STYLE = "https://tiles.openfreemap.org/styles/dark";
@@ -110,38 +130,30 @@ export function InicioMap() {
   const [branchId, setBranchId] = useState<string | null>(null),
     [deviceId, setDeviceId] = useState<string | null>(null);
   const [showList, setShowList] = useState(false);
+  const [mapPoint, setMapPoint] = useState<{ latitude: number; longitude: number } | null>(null);
+  const [branchEditor, setBranchEditor] = useState<{
+    row: RecordRow | null;
+    values: RecordRow;
+  } | null>(null);
+  const canOperate = canAdmin(data.roles.find((r) => r.user_id === data.userId)?.role, "operation");
 
   // One point per located branch; its devices are grouped, never offset from the stored coordinates.
   const locations = useMemo(
     () =>
-      data.branches
-        .filter((b) => b.latitude != null && b.longitude != null)
-        .map((b) => {
-          const devices = data.devices.filter((d) => d.branch_id === b.id);
-          return {
-            branch: b,
-            devices,
-            lng: Number(b.longitude),
-            lat: Number(b.latitude),
-            status: dominantStatus(devices.map((d) => d.status)),
-          };
-        }),
+      data.branches.filter(hasValidCoordinates).map((b) => {
+        const devices = data.devices.filter((d) => d.branch_id === b.id);
+        return {
+          branch: b,
+          devices,
+          lng: Number(b.longitude),
+          lat: Number(b.latitude),
+          status: branchMapState(b, devices.length),
+        };
+      }),
     [data],
   );
-  const geojson = useMemo(
-    () => ({
-      type: "FeatureCollection" as const,
-      features: locations
-        .filter((l) => l.devices.length > 0)
-        .map((l) => ({
-          type: "Feature" as const,
-          geometry: { type: "Point" as const, coordinates: [l.lng, l.lat] },
-          properties: { branchId: l.branch.id, count: l.devices.length, status: l.status },
-        })),
-    }),
-    [locations],
-  );
-  const pendingBranches = data.branches.filter((b) => b.latitude == null || b.longitude == null);
+  const geojson = useMemo(() => branchFeatures(data.branches, data.devices), [data]);
+  const pendingBranches = data.branches.filter((b) => !hasValidCoordinates(b));
   const unplaced = data.devices.filter(
     (d) => !d.branch_id || pendingBranches.some((b) => b.id === d.branch_id),
   );
@@ -197,13 +209,11 @@ export function InicioMap() {
           const color = [
             "match",
             ["get", "status"],
-            "activo",
-            STATUS_COLOR["activo"]!,
-            "mantenimiento",
-            STATUS_COLOR["mantenimiento"]!,
-            "disponible",
-            STATUS_COLOR["disponible"]!,
-            STATUS_COLOR["desactivado"]!,
+            "con_placas",
+            STATUS_COLOR["activo"] ?? "",
+            "sin_placas",
+            STATUS_COLOR["disponible"] ?? "",
+            STATUS_COLOR["desactivado"] ?? "",
           ] as unknown as string;
           map.addLayer({
             id: "cluster-halo",
@@ -213,7 +223,7 @@ export function InicioMap() {
             paint: {
               "circle-color": "#3478f6",
               "circle-opacity": 0.12,
-              "circle-radius": ["step", ["get", "devices"], 22, 10, 28, 50, 36],
+              "circle-radius": ["step", ["get", "point_count"], 22, 10, 28, 50, 36],
             },
           });
           map.addLayer({
@@ -225,7 +235,7 @@ export function InicioMap() {
               "circle-color": "#0b0f14",
               "circle-stroke-color": "#3478f6",
               "circle-stroke-width": 1.5,
-              "circle-radius": ["step", ["get", "devices"], 14, 10, 18, 50, 24],
+              "circle-radius": ["step", ["get", "point_count"], 14, 10, 18, 50, 24],
             },
           });
           map.addLayer({
@@ -234,7 +244,7 @@ export function InicioMap() {
             source: "locations",
             filter: ["has", "point_count"],
             layout: {
-              "text-field": ["to-string", ["get", "devices"]],
+              "text-field": ["to-string", ["get", "point_count"]],
               "text-font": ["Noto Sans Regular"],
               "text-size": 11,
               "text-allow-overlap": true,
@@ -299,10 +309,10 @@ export function InicioMap() {
           });
           for (const layer of ["clusters", "locations"]) {
             map.on("mouseenter", layer, () => {
-              map!.getCanvas().style.cursor = "pointer";
+              if (map) map.getCanvas().style.cursor = "pointer";
             });
             map.on("mouseleave", layer, () => {
-              map!.getCanvas().style.cursor = "";
+              if (map) map.getCanvas().style.cursor = "";
             });
           }
           setReady(true);
@@ -430,9 +440,10 @@ export function InicioMap() {
         }
         links = links.filter((l) => (l.t += dt) < l.life);
         for (const l of links) {
-          const A = pts[l.a]!,
-            B = pts[l.b]!,
-            k = l.t / l.life,
+          const A = pts[l.a],
+            B = pts[l.b];
+          if (!A || !B) continue;
+          const k = l.t / l.life,
             fade = Math.sin(k * Math.PI);
           const mx = (A.x + B.x) / 2,
             my = (A.y + B.y) / 2 - Math.hypot(B.x - A.x, B.y - A.y) * 0.18;
@@ -517,10 +528,54 @@ export function InicioMap() {
     { label: "Sucursales", value: s.branches },
     { label: "Redirecciones", value: s.redirects },
   ];
+  const mapActions = [
+    {
+      label: "Volver a Cancún",
+      icon: Crosshair,
+      run: () => mapRef.current?.flyTo({ center: CANCUN, zoom: 11.6, duration: reduced ? 0 : 600 }),
+    },
+    ...(loc ? [{ label: "Centrar sucursal", icon: MapPin, run: () => flyTo(loc) }] : []),
+    ...(loc && canOperate
+      ? [
+          {
+            label: "Editar sucursal",
+            icon: Pencil,
+            run: () => setBranchEditor({ row: loc.branch, values: {} }),
+          },
+        ]
+      : []),
+    ...(!loc && mapPoint && canOperate && data.businesses.length
+      ? [
+          {
+            label: "Crear sucursal aquí",
+            icon: Plus,
+            run: () => setBranchEditor({ row: null, values: mapPoint }),
+          },
+        ]
+      : []),
+  ];
 
   return (
     <div ref={box} className={`inicio ${ready ? "is-ready" : ""}`}>
-      <div ref={mapEl} className="inicio-map" aria-label="Mapa interactivo de Cancún" />
+      <ContextActions actions={mapActions}>
+        <div
+          ref={mapEl}
+          className="inicio-map"
+          aria-label="Mapa interactivo de Cancún"
+          onContextMenu={(event) => {
+            const map = mapRef.current;
+            if (!map || !ready) return;
+            const rect = event.currentTarget.getBoundingClientRect();
+            const point: [number, number] = [event.clientX - rect.left, event.clientY - rect.top];
+            const feature = map.queryRenderedFeatures(point, { layers: ["locations"] })[0];
+            const id = feature?.properties["branchId"];
+            const at = map.unproject(point);
+            setBranchId(typeof id === "string" ? id : null);
+            setDeviceId(null);
+            setMapPoint({ latitude: at.lat, longitude: at.lng });
+          }}
+        />
+      </ContextActions>
       <canvas ref={canvas} className="inicio-ambient" aria-hidden="true" />
       <div className="inicio-vignette" aria-hidden="true" />
 
@@ -551,6 +606,25 @@ export function InicioMap() {
       </div>
 
       <div className="inicio-hud inicio-controls">
+        <RecordActions actions={mapActions} label="Acciones del mapa" />
+        {canOperate && data.businesses.length > 0 && (
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Crear sucursal en el centro del mapa"
+            title="Crear sucursal en el centro del mapa"
+            onClick={() => {
+              const center = mapRef.current?.getCenter();
+              if (center)
+                setBranchEditor({
+                  row: null,
+                  values: { latitude: center.lat, longitude: center.lng },
+                });
+            }}
+          >
+            <MapPin size={14} />
+          </Button>
+        )}
         <button type="button" aria-label="Acercar" onClick={() => mapRef.current?.zoomIn()}>
           <Plus size={14} />
         </button>
@@ -608,10 +682,14 @@ export function InicioMap() {
       </dl>
 
       <div className="inicio-hud inicio-legend">
-        {STATUS_ORDER.map((st) => (
+        {["con_placas", "sin_placas", "inactiva"].map((st) => (
           <span key={st}>
             <i className={`pin-dot pin-${st}`} />
-            {STATUS_LABEL[st]}
+            {
+              { con_placas: "Con placas", sin_placas: "Sin placas", inactiva: "Sucursal inactiva" }[
+                st
+              ]
+            }
           </span>
         ))}
         <span className="text-muted-foreground">Pulsos y trazos: ambientación visual</span>
@@ -640,13 +718,23 @@ export function InicioMap() {
           {locations.length > 0 && (
             <ul className="space-y-1 mb-4">
               {locations.map((l) => (
-                <li key={l.branch.id}>
-                  <button type="button" className="loc-row" onClick={() => flyTo(l)}>
-                    <i className={`pin-dot pin-${l.status}`} />
-                    <span className="truncate flex-1 text-left">{l.branch.name}</span>
-                    <span className="font-mono text-muted-foreground">{l.devices.length}</span>
-                  </button>
-                </li>
+                <ContextActions
+                  key={l.branch.id}
+                  actions={[{ label: "Ver sucursal", icon: Crosshair, run: () => flyTo(l) }]}
+                >
+                  <li>
+                    <Button
+                      variant="ghost"
+                      type="button"
+                      className="loc-row"
+                      onClick={() => flyTo(l)}
+                    >
+                      <i className={`pin-dot pin-${l.status}`} />
+                      <span className="truncate flex-1 text-left">{l.branch.name}</span>
+                      <span className="font-mono text-muted-foreground">{l.devices.length}</span>
+                    </Button>
+                  </li>
+                </ContextActions>
               ))}
             </ul>
           )}
@@ -707,7 +795,11 @@ export function InicioMap() {
                 {business?.name ?? "Sin negocio"}
               </div>
               <div className="text-xs text-muted-foreground truncate">{loc.branch.name}</div>
+              {isTestBranch(loc.branch, data.businesses) && (
+                <span className="status-badge mt-2">Sucursal de prueba</span>
+              )}
             </div>
+            <RecordActions actions={mapActions} label="Acciones de la sucursal" />
             <button type="button" aria-label="Cerrar ficha" onClick={() => setBranchId(null)}>
               <X size={15} />
             </button>
@@ -716,6 +808,22 @@ export function InicioMap() {
             {[loc.branch.address, loc.branch.city].filter(Boolean).join(", ") ||
               "Sin dirección registrada"}
           </p>
+          <dl className="card-grid">
+            <dt>Estado de sucursal</dt>
+            <dd>{loc.branch.status === "activo" ? "Activa" : "Inactiva"}</dd>
+            <dt>Latitud</dt>
+            <dd className="font-mono">{loc.lat.toFixed(5)}</dd>
+            <dt>Longitud</dt>
+            <dd className="font-mono">{loc.lng.toFixed(5)}</dd>
+            <dt>Placas</dt>
+            <dd>{loc.devices.length}</dd>
+            <dt>Estado de placas</dt>
+            <dd>
+              {loc.devices.length
+                ? STATUS_LABEL[dominantStatus(loc.devices.map((d) => d.status))]
+                : "Sin placas asignadas"}
+            </dd>
+          </dl>
           {device ? (
             <>
               <div className="mt-4 pt-3 border-t border-border">
@@ -761,6 +869,9 @@ export function InicioMap() {
             </>
           ) : (
             <ul className="mt-4 pt-3 border-t border-border space-y-1 max-h-72 overflow-y-auto">
+              {!loc.devices.length && (
+                <li className="text-xs text-muted-foreground">Sin placas asignadas</li>
+              )}
               {[...loc.devices]
                 .sort(
                   (a, b) =>
@@ -784,13 +895,22 @@ export function InicioMap() {
 
       {ready && geojson.features.length === 0 && !loc && !showList && (
         <div className="inicio-hud inicio-empty">
-          Aún no hay dispositivos con ubicación registrada.
+          Aún no hay sucursales con ubicación registrada.
         </div>
       )}
       {mapError && (
         <div className="inicio-hud inicio-empty">
           No se pudo cargar el mapa. Revisa tu conexión y recarga la página.
         </div>
+      )}
+      {branchEditor && (
+        <RecordEditor
+          table="branches"
+          row={branchEditor.row}
+          initialValues={branchEditor.values}
+          data={data}
+          onClose={() => setBranchEditor(null)}
+        />
       )}
     </div>
   );

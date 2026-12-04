@@ -11,6 +11,7 @@ import {
   ShieldCheck,
   ChevronLeft,
   ChevronRight,
+  History,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -28,10 +29,14 @@ import { inventoryFilters, inventoryMatches, type InventoryFilter } from "@/lib/
 import { canAdmin } from "@/lib/admin/permissions";
 import { InventoryHistory, PlateReentryDialog } from "./inventory-history";
 import { PageHeading, Stat, Section, Empty, Status, dateLabel } from "./common";
+import { ContextActions, RecordActions, type RecordAction } from "./context-actions";
+import { PlateTrace } from "./plate-trace";
 type Movement = (typeof movementTypes)[number];
 export function Inventory() {
   const { data } = useSuspenseQuery(workspaceOptions());
   const [open, setOpen] = useState(false);
+  const [movementDevice, setMovementDevice] = useState("");
+  const [historyDevice, setHistoryDevice] = useState("");
   const [reentry, setReentry] = useState<string | null>(null);
   const [filter, setFilter] = useState<InventoryFilter>("todos");
   const [search, setSearch] = useState("");
@@ -46,6 +51,24 @@ export function Inventory() {
         .includes(search.toLowerCase()),
   );
   const selected = data.devices.find((d) => d.id === reentry);
+  const actionsFor = (d: (typeof data.devices)[number]): RecordAction[] => [
+    { label: "Ver historial", icon: History, run: () => setHistoryDevice(d.id) },
+    ...(!d.retired_at
+      ? [
+          {
+            label: "Registrar movimiento",
+            icon: ArrowLeftRight,
+            run: () => {
+              setMovementDevice(d.id);
+              setOpen(true);
+            },
+          },
+        ]
+      : []),
+    ...(owner && d.retired_at
+      ? [{ label: "Autorizar reingreso", icon: ShieldCheck, run: () => setReentry(d.id) }]
+      : []),
+  ];
   return (
     <>
       <PageHeading title="Inventario" description="Existencias, estados e historial de placas.">
@@ -123,42 +146,48 @@ export function Inventory() {
                   <th>Establecimiento</th>
                   <th>Último movimiento</th>
                   <th>Recepción</th>
-                  {owner && <th>Acción</th>}
+                  <th>Acciones</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.slice(page * 50, (page + 1) * 50).map((d) => (
-                  <tr key={d.id}>
-                    <td className="font-mono text-primary">{d.physical_code ?? d.internal_code}</td>
-                    <td>{d.device_type}</td>
-                    <td>
-                      <Status
-                        status={plateDisplayState(
-                          d,
-                          data.destinations.some((x) => x.device_id === d.id && x.is_active),
-                        )}
-                      />
-                    </td>
-                    <td>
-                      {data.businesses.find((b) => b.id === d.business_id)?.name ?? "Sin asignar"}
-                    </td>
-                    <td>
-                      {d.last_movement
-                        ? (movementLabels[d.last_movement as Movement] ?? d.last_movement)
-                        : "—"}
-                    </td>
-                    <td className="text-muted-foreground">{dateLabel(d.received_at)}</td>
-                    {owner && (
+                  <ContextActions key={d.id} actions={actionsFor(d)}>
+                    <tr>
+                      <td className="font-mono text-primary">
+                        {d.physical_code ?? d.internal_code}
+                      </td>
+                      <td>{d.device_type}</td>
                       <td>
-                        {d.retired_at && (
+                        <Status
+                          status={plateDisplayState(
+                            d,
+                            data.destinations.some((x) => x.device_id === d.id && x.is_active),
+                          )}
+                        />
+                      </td>
+                      <td>
+                        {data.businesses.find((b) => b.id === d.business_id)?.name ?? "Sin asignar"}
+                      </td>
+                      <td>
+                        {d.last_movement
+                          ? (movementLabels[d.last_movement as Movement] ?? d.last_movement)
+                          : "—"}
+                      </td>
+                      <td className="text-muted-foreground">{dateLabel(d.received_at)}</td>
+                      <td>
+                        <RecordActions
+                          actions={actionsFor(d)}
+                          label={`Acciones de ${d.physical_code ?? d.internal_code}`}
+                        />
+                        {owner && d.retired_at && (
                           <Button variant="outline" size="sm" onClick={() => setReentry(d.id)}>
                             <ShieldCheck />
                             Autorizar reingreso
                           </Button>
                         )}
                       </td>
-                    )}
-                  </tr>
+                    </tr>
+                  </ContextActions>
                 ))}
               </tbody>
             </table>
@@ -210,18 +239,48 @@ export function Inventory() {
       >
         <InventoryHistory workspace={data} />
       </Suspense>
-      {open && <MovementDialog onClose={() => setOpen(false)} />}{" "}
+      {open && (
+        <MovementDialog
+          initialDeviceId={movementDevice}
+          onClose={() => {
+            setOpen(false);
+            setMovementDevice("");
+          }}
+        />
+      )}{" "}
+      {historyDevice && (
+        <Dialog
+          open
+          onOpenChange={(value) => {
+            if (!value) setHistoryDevice("");
+          }}
+        >
+          <DialogContent className="max-w-3xl max-h-[85svh] overflow-y-auto">
+            <DialogTitle>Historial de placa</DialogTitle>
+            <DialogDescription>
+              {data.devices.find((d) => d.id === historyDevice)?.physical_code}
+            </DialogDescription>
+            <PlateTrace deviceId={historyDevice} />
+          </DialogContent>
+        </Dialog>
+      )}
       {owner && selected && (
         <PlateReentryDialog device={selected} onClose={() => setReentry(null)} />
       )}
     </>
   );
 }
-function MovementDialog({ onClose }: { onClose: () => void }) {
+function MovementDialog({
+  onClose,
+  initialDeviceId = "",
+}: {
+  onClose: () => void;
+  initialDeviceId?: string;
+}) {
   const { data } = useSuspenseQuery(workspaceOptions());
   const qc = useQueryClient();
   const save = useServerFn(recordMovement);
-  const [deviceId, setDeviceId] = useState(data.devices[0]?.id ?? "");
+  const [deviceId, setDeviceId] = useState(initialDeviceId || data.devices[0]?.id || "");
   const device = data.devices.find((d) => d.id === deviceId);
   const hasDestination = device
     ? data.destinations.some((d) => d.device_id === device.id && d.is_active)

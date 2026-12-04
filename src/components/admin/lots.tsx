@@ -13,6 +13,7 @@ import { previewPlateCsv, toPlateLotCsv, type PlateCsvPreview } from "@/lib/admi
 import { PageHeading, Section, Empty, Status, dateLabel } from "./common";
 import { LotEditor } from "./lot-editor";
 import { lotStateLabels } from "@/lib/admin/logistics";
+import { ContextActions, RecordActions } from "./context-actions";
 
 function downloadText(filename: string, content: string, type = "text/csv;charset=utf-8") {
   const url = URL.createObjectURL(new Blob([content], { type }));
@@ -110,58 +111,67 @@ export function Lots() {
               <tbody>
                 {data.lots.map((lot) => {
                   const devices = data.devices.filter((d) => d.lot_id === lot.id);
+                  const actions = [
+                    { label: "Editar lote", icon: Pencil, run: () => setEditing(lot.id) },
+                    { label: "Consultar códigos", icon: Eye, run: () => setSelected(lot.id) },
+                    { label: "Exportar CSV", icon: Download, run: () => exportLot(lot.id) },
+                  ];
                   return (
-                    <tr key={lot.id}>
-                      <td className="font-mono text-primary">{lot.code}</td>
-                      <td>{lot.supplier || "—"}</td>
-                      <td className="font-mono">
-                        {lot.first_code} – {lot.last_code}
-                      </td>
-                      <td>{lot.quantity}</td>
-                      <td>
-                        {devices.filter((d) => d.received_at).length} / {lot.quantity}
-                      </td>
-                      <td className="text-muted-foreground">{dateLabel(lot.created_at)}</td>
-                      <td className="font-mono">
-                        {lot.cost_total?.toLocaleString("es-MX", { minimumFractionDigits: 2 }) ??
-                          "—"}
-                      </td>
-                      <td className="font-mono">
-                        {lot.cost_unit?.toLocaleString("es-MX", { maximumFractionDigits: 4 }) ??
-                          "—"}
-                      </td>
-                      <td>
-                        <span className="status-badge">
-                          {lotStateLabels[lot.status as keyof typeof lotStateLabels] ?? lot.status}
-                        </span>
-                      </td>
-                      <td>
-                        <div className="flex justify-end gap-1">
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            title="Editar lote"
-                            aria-label={`Editar ${lot.code}`}
-                            onClick={() => setEditing(lot.id)}
-                          >
-                            <Pencil />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            title="Consultar códigos"
-                            aria-label={`Consultar ${lot.code}`}
-                            onClick={() => setSelected(lot.id)}
-                          >
-                            <Eye />
-                          </Button>
-                          <Button variant="outline" size="sm" onClick={() => exportLot(lot.id)}>
-                            <Download />
-                            CSV fabricante
-                          </Button>
-                        </div>
-                      </td>
-                    </tr>
+                    <ContextActions key={lot.id} actions={actions}>
+                      <tr>
+                        <td className="font-mono text-primary">{lot.code}</td>
+                        <td>{lot.supplier || "—"}</td>
+                        <td className="font-mono">
+                          {lot.first_code} – {lot.last_code}
+                        </td>
+                        <td>{lot.quantity}</td>
+                        <td>
+                          {devices.filter((d) => d.received_at).length} / {lot.quantity}
+                        </td>
+                        <td className="text-muted-foreground">{dateLabel(lot.created_at)}</td>
+                        <td className="font-mono">
+                          {lot.cost_total?.toLocaleString("es-MX", { minimumFractionDigits: 2 }) ??
+                            "—"}
+                        </td>
+                        <td className="font-mono">
+                          {lot.cost_unit?.toLocaleString("es-MX", { maximumFractionDigits: 4 }) ??
+                            "—"}
+                        </td>
+                        <td>
+                          <span className="status-badge">
+                            {lotStateLabels[lot.status as keyof typeof lotStateLabels] ??
+                              lot.status}
+                          </span>
+                        </td>
+                        <td>
+                          <div className="flex justify-end gap-1">
+                            <RecordActions actions={actions} label={`Acciones de ${lot.code}`} />
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              title="Editar lote"
+                              aria-label={`Editar ${lot.code}`}
+                              onClick={() => setEditing(lot.id)}
+                            >
+                              <Pencil />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              title="Consultar códigos"
+                              aria-label={`Consultar ${lot.code}`}
+                              onClick={() => setSelected(lot.id)}
+                            >
+                              <Eye />
+                            </Button>
+                            <Button variant="outline" size="sm" onClick={() => exportLot(lot.id)}>
+                              <Download />
+                              CSV fabricante
+                            </Button>
+                          </div>
+                        </td>
+                      </tr>
+                    </ContextActions>
                   );
                 })}
               </tbody>
