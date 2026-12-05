@@ -49,3 +49,4 @@ use the editor.
 - Permanently retired plates re-enter only through record_inventory_movement with explicit Owner authorization and a reason. Why: normal daily operations must not reverse a permanent retirement.
 - Device status changes only inside record_inventory_movement (app.explicit_movement flag); triggers reject other status updates and non-'disponible' inserts. Why: inventory history must cover every state change.
 - Brand: NOMAA is the product name everywhere; Aponte's Tech appears only as 'Powered by Aponte's Tech' / operator. Links never use the browser origin: VITE_PUBLIC_LINK_BASE (.env.production) or the productionLinkBase constant, and QR export is blocked unless it equals https://go.nomaa.app. Why: brand architecture chosen by owner.
+- Public plate links rate-limit per hashed visitor address through the service-role-only redirect_rate_hit RPC and fail open on counter errors. Why: stop mass requests without ever blocking a real customer.

@@ -11,7 +11,7 @@
 - [x] Conservar ambas cuentas Owner del titular como excepción autorizada y bloquear Owners adicionales.
 - [x] Conectar "Solicitar información" a WhatsApp (+52 55 5435 8319).
 - [ ] Verificar go.nomaa.app respondiendo directamente (requiere quitar nomaa.app como dominio principal).
-- [ ] Protección contra peticiones masivas en los enlaces públicos antes de distribuir placas.
+- [x] Protección contra peticiones masivas en los enlaces públicos (30 aperturas por minuto por visitante, sin bloquear si el contador falla).
 
 ## Documento maestro — diciembre de 2026
 - [x] Auditar estado actual: 152 pruebas ejecutadas, navegación Owner de diez módulos y revisión de permisos SQL.

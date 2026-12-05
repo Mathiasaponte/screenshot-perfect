@@ -8,6 +8,11 @@ const messages = {
     "Esta placa todavía no tiene un destino disponible.",
     404,
   ],
+  rate_limited: [
+    "Demasiadas solicitudes",
+    "Espera un minuto y vuelve a intentarlo.",
+    429,
+  ],
   error: [
     "Servicio no disponible",
     "No pudimos abrir este enlace. Inténtalo de nuevo en unos minutos.",
@@ -30,6 +35,26 @@ export function redirectErrorPage(kind: keyof typeof messages) {
   });
 }
 
+/** Openings allowed per visitor network address per minute. */
+export const redirectRateLimit = { limit: 30, windowSeconds: 60 } as const;
+
+/** Visitor address from proxy headers; null when none is present. */
+export function clientAddress(headers: Headers): string | null {
+  const raw =
+    headers.get("cf-connecting-ip") ??
+    headers.get("x-real-ip") ??
+    headers.get("x-forwarded-for")?.split(",")[0] ??
+    "";
+  const value = raw.trim();
+  return value ? value.slice(0, 64) : null;
+}
+
+async function rateKey(address: string) {
+  // Only a hash is stored, never the raw address.
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`nomaa:${address}`));
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 export async function handlePublicRedirect(
   rawCode: string,
   kind: "physical" | "legacy",
@@ -40,6 +65,17 @@ export async function handlePublicRedirect(
     return redirectErrorPage("not_found");
   // Privileged server-only read: it never exposes business details in the public response.
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const address = clientAddress(request.headers);
+  if (address) {
+    const { data: allowed, error: rateError } = await supabaseAdmin.rpc("redirect_rate_hit" as never, {
+      p_key: await rateKey(address),
+      p_limit: redirectRateLimit.limit,
+      p_window_seconds: redirectRateLimit.windowSeconds,
+    } as never);
+    // Fail open: a counter outage must never stop a real customer's plate from opening.
+    if (rateError) console.error("redirect rate check failed", rateError.message);
+    else if ((allowed as unknown) === false) return redirectErrorPage("rate_limited");
+  }
   const { data, error } = await supabaseAdmin
     .from("devices")
     .select("id,status,physical_code,business_id,branch_id,destinations(destination_url,is_active)")
