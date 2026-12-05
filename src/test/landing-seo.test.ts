@@ -6,7 +6,7 @@ describe("landing structured data", () => {
   const product = graph.find((n) => n["@type"] === "Product")!;
 
   it("publishes the confirmed founder and regular prices in MXN", () => {
-    expect(product.offers.map((o: any) => [o.price, o.priceCurrency])).toEqual([
+    expect(product['offers'].map((o: any) => [o.price, o.priceCurrency])).toEqual([
       ["249", "MXN"],
       ["299", "MXN"],
     ]);
