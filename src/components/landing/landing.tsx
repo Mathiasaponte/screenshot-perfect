@@ -90,7 +90,7 @@ const nav = [
 function Wordmark() {
   return (
     <a href="#inicio" className="lp-wordmark" aria-label="NOMAA, inicio">
-      <img src={logo.url} alt="" width={52} height={52} />
+      <img src={logo.url} alt="Logotipo de NOMAA" width={52} height={52} />
       <span>NOMAA</span>
     </a>
   );
@@ -151,6 +151,7 @@ export function Landing() {
               </div>
               <h1 className="lp-display mt-5">
                 NOMAA<span className="block lp-hero-subtitle">Placas NFC + QR</span>
+                <span className="sr-only"> para reseñas de Google y negocios en México</span>
               </h1>
               <p className="mt-6 text-base text-muted-foreground leading-relaxed max-w-md">
                 Un toque. Un escaneo. Una conexión con tu negocio.
