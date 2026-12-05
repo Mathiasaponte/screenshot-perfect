@@ -701,6 +701,25 @@ export type Database = {
         }
         Relationships: []
       }
+      redirect_rate_buckets: {
+        Row: {
+          bucket_key: string
+          hits: number
+          window_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          bucket_key: string
+          hits?: number
+          window_start: string
+        }
+        Update: {
+          bucket_key?: string
+          hits?: number
+          window_start?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string
@@ -777,6 +796,10 @@ export type Database = {
           _retire?: boolean
         }
         Returns: string
+      }
+      redirect_rate_hit: {
+        Args: { p_key: string; p_limit: number; p_window_seconds: number }
+        Returns: boolean
       }
       register_plate: {
         Args: { _lot_id?: string; _physical_code: string; _received?: boolean }
