@@ -22,3 +22,8 @@
 - [ ] Corregir revisión de formato, documentar NOMAA y preparar CI reproducible sin secretos.
 - [ ] Rediseñar landing clara con fotografías reales y contacto centralizado; logotipo AVIF recibido y verificado, oferta de $249 MXN confirmada vigente.
 - [ ] Verificar escritorio/móvil, elaborar informe final y distinguir código probado de producción; no publicar automáticamente.
+
+## SEO — diciembre de 2026
+- [x] Comprobar HTML público, título, descripción, canónico, datos estructurados y sitemap en vista previa y nomaa.app.
+- [x] Verificar fotografías, preguntas frecuentes, contacto WhatsApp y ausencia de desbordamiento en móvil.
+- [x] Corregir el logotipo de la organización en los datos estructurados y evitar afirmar fabricación local no confirmada.
