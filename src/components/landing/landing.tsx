@@ -13,6 +13,9 @@ import {
   Check,
   MapPin,
   Plus,
+  Smartphone,
+  Store,
+  Coffee,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,6 +26,7 @@ import {
 } from "@/components/ui/accordion";
 import logo from "@/assets/nomaa-logo.avif.asset.json";
 import product from "@/assets/placas-google.png.asset.json";
+import cutout from "@/assets/placas-recorte.png.asset.json";
 import real from "@/assets/placas-reales.png.asset.json";
 import { commercialPrices, commercialContactUrl } from "./config";
 
@@ -190,6 +194,53 @@ export function Landing() {
             </span>
           </div>
         </section>
+        <section className="lp-section lp-journey-section" aria-labelledby="recorrido">
+          <div className="lp-container">
+            <div className="lp-eyebrow">Así de simple</div>
+            <h2 id="recorrido" className="lp-h2 mt-4">
+              Acerca o escanea.
+              <br />
+              <em>Tu cliente llega al destino.</em>
+            </h2>
+            <ol className="lp-journey mt-12">
+              <li>
+                <div className="lp-journey-visual">
+                  <img
+                    src={cutout.url}
+                    alt="Placa NOMAA con NFC y QR"
+                    width={406}
+                    height={369}
+                    loading="lazy"
+                  />
+                </div>
+                <h3>1 · La placa</h3>
+                <p>Colocada en el punto donde tu cliente ya está.</p>
+              </li>
+              <li>
+                <div className="lp-journey-visual">
+                  <Smartphone size={44} />
+                  <span className="lp-journey-tags">
+                    <Nfc size={14} /> Acercar · <ScanLine size={14} /> Escanear
+                  </span>
+                </div>
+                <h3>2 · El teléfono</h3>
+                <p>NFC en teléfonos compatibles con la función activada, o QR con la cámara.</p>
+              </li>
+              <li>
+                <div className="lp-journey-visual">
+                  <div className="lp-journey-dest">
+                    <Star size={18} />
+                    <UtensilsCrossed size={18} />
+                    <MessageCircle size={18} />
+                    <Instagram size={18} />
+                  </div>
+                </div>
+                <h3>3 · El destino</h3>
+                <p>Reseñas de Google, menú, WhatsApp o redes sociales.</p>
+              </li>
+            </ol>
+          </div>
+        </section>
         <section id="producto" className="lp-section">
           <div className="lp-container grid gap-12 lg:grid-cols-2 items-center">
             <figure className="lp-product-photo">
@@ -270,6 +321,60 @@ export function Landing() {
             <p className="mt-6 text-xs text-muted-foreground">
               Facilitamos el acceso a opiniones honestas; no ofrecemos reseñas incentivadas ni
               resultados garantizados.
+            </p>
+          </div>
+        </section>
+        <section className="lp-section" aria-labelledby="contextos">
+          <div className="lp-container">
+            <div className="lp-eyebrow">En tu negocio</div>
+            <h2 id="contextos" className="lp-h2 mt-4">
+              Donde tu cliente
+              <br />
+              <em>ya está.</em>
+            </h2>
+            <div className="lp-contexts mt-12">
+              <figure>
+                <div className="lp-scene lp-scene-counter">
+                  <img
+                    src={cutout.url}
+                    alt="Ejemplo ilustrativo: placa NOMAA sobre un mostrador"
+                    width={406}
+                    height={369}
+                    loading="lazy"
+                  />
+                </div>
+                <figcaption>
+                  <Store size={18} />
+                  <div>
+                    <strong>En el mostrador</strong>
+                    <span>
+                      Al pagar o terminar la atención, invita a dejar una opinión honesta en Google.
+                    </span>
+                  </div>
+                </figcaption>
+              </figure>
+              <figure>
+                <div className="lp-scene lp-scene-table">
+                  <img
+                    src={cutout.url}
+                    alt="Ejemplo ilustrativo: placa NOMAA sobre una mesa de restaurante"
+                    width={406}
+                    height={369}
+                    loading="lazy"
+                  />
+                </div>
+                <figcaption>
+                  <Coffee size={18} />
+                  <div>
+                    <strong>En la mesa</strong>
+                    <span>Acceso al menú digital, WhatsApp o redes sociales del restaurante.</span>
+                  </div>
+                </figcaption>
+              </figure>
+            </div>
+            <p className="mt-6 text-xs text-muted-foreground">
+              Composiciones ilustrativas con la placa real. Si necesitas cambiar el destino, el
+              equipo NOMAA lo configura por ti.
             </p>
           </div>
         </section>
