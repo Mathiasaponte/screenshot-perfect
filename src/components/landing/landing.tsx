@@ -87,7 +87,7 @@ const questions = [
 ];
 const nav = [
   ["La placa", "#producto"],
-  ["Cómo funciona", "#como-funciona"],
+  ["Cómo funciona", "#recorrido-pasos"],
   ["Precios", "#precios"],
   ["Preguntas", "#preguntas"],
 ] as const;
@@ -158,10 +158,11 @@ export function Landing() {
                 <span className="sr-only"> para reseñas de Google y negocios en México</span>
               </h1>
               <p className="mt-6 text-base text-muted-foreground leading-relaxed max-w-md">
-                Un toque. Un escaneo. Una conexión con tu negocio.
+                Una placa física para tu mostrador o mesa. Tus clientes la acercan o escanean y
+                llegan a tus reseñas de Google, WhatsApp, menú o redes.
               </p>
               <p className="mt-3 text-sm text-muted-foreground leading-relaxed max-w-md">
-                Tu placa física, su configuración y la atención de un equipo que te acompaña.
+                Incluye la placa, NFC y QR, y la configuración del destino por el equipo NOMAA.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <Contact context="purchase">Quiero mi placa</Contact>
@@ -173,7 +174,9 @@ export function Landing() {
                 </Button>
               </div>
               <p className="mt-5 text-xs text-muted-foreground">
-                Oferta de fundadores · ${commercialPrices.founders} MXN por placa
+                <strong className="text-foreground">${commercialPrices.founders} MXN</strong> por
+                placa para los primeros {commercialPrices.foundersCustomers} clientes · después $
+                {commercialPrices.regular} MXN · sin mensualidades
               </p>
             </div>
           </div>
@@ -194,7 +197,7 @@ export function Landing() {
             </span>
           </div>
         </section>
-        <section className="lp-section lp-journey-section" aria-labelledby="recorrido">
+        <section id="recorrido-pasos" className="lp-section lp-journey-section" aria-labelledby="recorrido">
           <div className="lp-container">
             <div className="lp-eyebrow">Así de simple</div>
             <h2 id="recorrido" className="lp-h2 mt-4">
@@ -523,6 +526,14 @@ export function Landing() {
           </div>
         </section>
       </main>
+      {commercialContactUrl("purchase") ? (
+        <div className="lp-mobile-cta md:hidden">
+          <a href={commercialContactUrl("purchase")!} target="_blank" rel="noopener noreferrer">
+            <MessageCircle size={18} />
+            Solicitar mi placa por WhatsApp
+          </a>
+        </div>
+      ) : null}
       <footer className="lp-container py-10">
         <div className="flex flex-wrap justify-between gap-8">
           <div>

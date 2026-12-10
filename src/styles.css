@@ -1261,3 +1261,28 @@ html:has(.landing) {
     bottom: -32px;
   }
 }
+
+.landing .lp-mobile-cta {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 40;
+  padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
+  background: color-mix(in oklab, #f7f7f4 92%, transparent);
+  backdrop-filter: blur(8px);
+  border-top: 1px solid #e5e3dd;
+}
+.landing .lp-mobile-cta a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  border-radius: 0.75rem;
+  background: #173b5e;
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+@media (max-width: 767px) {
+  .landing { padding-bottom: 76px; }
+}
