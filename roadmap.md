@@ -27,3 +27,8 @@
 - [x] Comprobar HTML público, título, descripción, canónico, datos estructurados y sitemap en vista previa y nomaa.app.
 - [x] Verificar fotografías, preguntas frecuentes, contacto WhatsApp y ausencia de desbordamiento en móvil.
 - [x] Corregir el logotipo de la organización en los datos estructurados y evitar afirmar fabricación local no confirmada.
+
+## Migración a Supabase propio
+- [ ] Exportar base completa, cuentas y archivos de Lovable Cloud; bloqueado hasta disponer de créditos y reactivar el servicio.
+- [ ] Restaurar y configurar el destino; pendiente de confirmar el proyecto de Supabase del titular y recibir la exportación.
+- [ ] Verificar cuentas, roles, historiales, panel y enlaces permanentes antes de cambiar la conexión; depende de la restauración. No eliminar el origen.
