@@ -212,7 +212,7 @@ export function Records({
         </Button>
       </PageHeading>
       <Section
-        title={`${titles[table]} registrados`}
+        title={`${titles[table]} ${table === "branches" || table === "devices" ? "registradas" : "registrados"}`}
         action={<span className="text-[10px] text-muted-foreground">{rows.length} registros</span>}
       >
         <div className="flex flex-wrap items-center gap-3 p-5 border-b border-border">

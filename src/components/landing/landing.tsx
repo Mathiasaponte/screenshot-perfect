@@ -12,7 +12,6 @@ import {
   BookOpen,
   Check,
   MapPin,
-  Plus,
   Smartphone,
   Store,
   Coffee,
@@ -25,7 +24,6 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import logo from "@/assets/nomaa-logo.avif.asset.json";
-import product from "@/assets/placas-google.png.asset.json";
 import cutout from "@/assets/placas-recorte.png.asset.json";
 import real from "@/assets/placas-reales.png.asset.json";
 import { commercialPrices, commercialContactUrl } from "./config";
@@ -89,6 +87,7 @@ const nav = [
   ["La placa", "#producto"],
   ["Cómo funciona", "#recorrido-pasos"],
   ["Precios", "#precios"],
+  ["Cambiar destino", "#cambio"],
   ["Preguntas", "#preguntas"],
 ] as const;
 function Wordmark() {
@@ -141,7 +140,7 @@ export function Landing() {
         <section id="inicio" className="lp-hero">
           <img
             className="lp-hero-product"
-            src={product.url}
+            src={cutout.url}
             alt="Placas de reseñas Google en negro y azul con NFC y QR, suministradas por NOMAA"
             width={406}
             height={369}
@@ -166,17 +165,12 @@ export function Landing() {
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <Contact context="purchase">Quiero mi placa</Contact>
-                <Button asChild variant="outline" className="lp-contact">
-                  <a href="#producto">
-                    Conoce la placa
-                    <Plus size={15} />
-                  </a>
-                </Button>
+                <Contact outline>Solicitar información</Contact>
               </div>
               <p className="mt-5 text-xs text-muted-foreground">
                 <strong className="text-foreground">${commercialPrices.founders} MXN</strong> por
                 placa para los primeros {commercialPrices.foundersCustomers} clientes · después $
-                {commercialPrices.regular} MXN · sin mensualidades
+                {commercialPrices.regular} MXN
               </p>
             </div>
           </div>
@@ -197,7 +191,11 @@ export function Landing() {
             </span>
           </div>
         </section>
-        <section id="recorrido-pasos" className="lp-section lp-journey-section" aria-labelledby="recorrido">
+        <section
+          id="recorrido-pasos"
+          className="lp-section lp-journey-section"
+          aria-labelledby="recorrido"
+        >
           <div className="lp-container">
             <div className="lp-eyebrow">Así de simple</div>
             <h2 id="recorrido" className="lp-h2 mt-4">
@@ -257,7 +255,7 @@ export function Landing() {
               <figcaption>Placas físicas · NFC + QR</figcaption>
             </figure>
             <div>
-              <div className="lp-eyebrow">01 / Una conexión tangible</div>
+              <div className="lp-eyebrow">Una conexión tangible</div>
               <h2 className="lp-h2 mt-4">
                 Una placa.
                 <br />
@@ -300,7 +298,7 @@ export function Landing() {
         </section>
         <section id="posibilidades" className="lp-section lp-soft">
           <div className="lp-container">
-            <div className="lp-eyebrow">02 / Elige tu destino</div>
+            <div className="lp-eyebrow">Elige tu destino</div>
             <div className="flex flex-wrap items-end justify-between gap-6">
               <h2 className="lp-h2 mt-4">
                 Tu negocio.
@@ -383,7 +381,7 @@ export function Landing() {
         </section>
         <section id="como-funciona" className="lp-section">
           <div className="lp-container">
-            <div className="lp-eyebrow">03 / Del primer mensaje a tu negocio</div>
+            <div className="lp-eyebrow">Del primer mensaje a tu negocio</div>
             <h2 className="lp-h2 mt-4">
               Nosotros configuramos.
               <br />
@@ -407,7 +405,7 @@ export function Landing() {
         </section>
         <section id="precios" className="lp-section lp-soft">
           <div className="lp-container">
-            <div className="lp-eyebrow">04 / Tu primera placa NOMAA</div>
+            <div className="lp-eyebrow">Tu primera placa NOMAA</div>
             <div className="grid gap-12 lg:grid-cols-[1fr_1.1fr] mt-4">
               <div>
                 <h2 className="lp-h2">
@@ -466,10 +464,10 @@ export function Landing() {
             </div>
           </div>
         </section>
-        <section className="lp-section">
+        <section id="cambio" className="lp-section">
           <div className="lp-container grid gap-8 lg:grid-cols-2">
             <div>
-              <div className="lp-eyebrow">05 / Conserva la placa</div>
+              <div className="lp-eyebrow">Conserva la placa</div>
               <h2 className="lp-h2 mt-4">
                 Tu destino puede cambiar.
                 <br />
@@ -493,7 +491,7 @@ export function Landing() {
         <section id="preguntas" className="lp-section border-t border-border">
           <div className="lp-container grid gap-10 lg:grid-cols-[.7fr_1.3fr]">
             <div>
-              <div className="lp-eyebrow">06 / Antes de conectar</div>
+              <div className="lp-eyebrow">Antes de conectar</div>
               <h2 className="lp-h2 mt-4">
                 Preguntas
                 <br />

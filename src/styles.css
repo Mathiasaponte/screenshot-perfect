@@ -573,6 +573,7 @@
   overflow-x: auto;
 }
 .inicio-metrics .metric {
+  flex: 0 0 auto;
   min-width: 130px;
   padding-right: 28px;
   opacity: 0;
@@ -740,7 +741,7 @@
   .inicio-metrics {
     left: 16px;
     right: 16px;
-    bottom: 64px;
+    bottom: 112px;
   }
   .inicio-metrics .metric {
     min-width: 110px;
@@ -752,7 +753,8 @@
   .inicio-legend {
     left: 16px;
     right: 16px;
-    gap: 10px;
+    bottom: 40px;
+    gap: 8px 10px;
   }
   .inicio-legend > span:nth-child(4) {
     display: none;
@@ -785,15 +787,15 @@
 
 /* Public identity is scoped; private operations keep their dark theme. */
 .landing {
-  --background: #f7f7f4;
-  --foreground: #17191d;
+  --background: #ffffff;
+  --foreground: #0b0b0c;
   --card: #ffffff;
   --card-foreground: var(--foreground);
-  --primary: #173b5e;
+  --primary: #0047ab;
   --primary-foreground: #ffffff;
-  --muted-foreground: #656b73;
-  --border: #e5e3dd;
-  --secondary: #eaf1f6;
+  --muted-foreground: #5b616b;
+  --border: #e4e7ec;
+  --secondary: #f1f5fc;
   --secondary-foreground: var(--foreground);
   --accent: var(--secondary);
   --accent-foreground: var(--foreground);
@@ -837,7 +839,7 @@ html:has(.landing) {
   width: 48px;
   height: 48px;
   object-fit: contain;
-  background: var(--primary);
+  background: var(--foreground);
   border-radius: 6px;
 }
 .lp-eyebrow {
@@ -887,6 +889,7 @@ html:has(.landing) {
   max-width: 590px;
   height: auto;
   object-fit: contain;
+  filter: drop-shadow(0 18px 16px rgb(0 0 0 / 0.18));
 }
 .lp-hero-copy {
   max-width: 50%;
@@ -1142,12 +1145,13 @@ html:has(.landing) {
 }
 .lp-journey-visual {
   height: 200px;
+  transition: border-color 0.2s ease;
   display: flex;
   flex-direction: column;
   gap: 14px;
   align-items: center;
   justify-content: center;
-  background: var(--background);
+  background: var(--secondary);
   border: 1px solid var(--border);
   border-radius: 6px;
   color: var(--primary);
@@ -1267,9 +1271,9 @@ html:has(.landing) {
   inset: auto 0 0 0;
   z-index: 40;
   padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
-  background: color-mix(in oklab, #f7f7f4 92%, transparent);
+  background: color-mix(in oklab, var(--background) 92%, transparent);
   backdrop-filter: blur(8px);
-  border-top: 1px solid #e5e3dd;
+  border-top: 1px solid var(--border);
 }
 .landing .lp-mobile-cta a {
   display: flex;
@@ -1278,11 +1282,49 @@ html:has(.landing) {
   gap: 0.5rem;
   min-height: 48px;
   border-radius: 0.75rem;
-  background: #173b5e;
-  color: #ffffff;
+  background: var(--primary);
+  color: var(--primary-foreground);
   font-weight: 600;
   font-size: 0.95rem;
 }
 @media (max-width: 767px) {
   .landing { padding-bottom: 76px; }
+}
+
+/* Subtle interactions on the public page */
+.landing .lp-contact,
+.landing .lp-mobile-cta a,
+.landing nav a,
+.lp-destinations article svg {
+  transition:
+    transform 0.2s ease,
+    color 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+.landing .lp-contact:hover {
+  transform: translateY(-1px);
+}
+.landing .lp-contact:active,
+.landing .lp-mobile-cta a:active {
+  transform: translateY(0) scale(0.99);
+}
+.landing .lp-contact svg {
+  transition: transform 0.2s ease;
+}
+.landing .lp-contact:hover svg {
+  transform: translateX(3px);
+}
+.landing a:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing .lp-contact,
+  .landing .lp-contact svg,
+  .landing .lp-mobile-cta a {
+    transition: none;
+    transform: none;
+  }
 }

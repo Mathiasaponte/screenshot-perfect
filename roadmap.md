@@ -32,3 +32,10 @@
 - [ ] Exportar base completa, cuentas y archivos de Lovable Cloud; bloqueado hasta disponer de créditos y reactivar el servicio.
 - [ ] Restaurar y configurar el destino; pendiente de confirmar el proyecto de Supabase del titular y recibir la exportación.
 - [ ] Verificar cuentas, roles, historiales, panel y enlaces permanentes antes de cambiar la conexión; depende de la restauración. No eliminar el origen.
+
+## Auditoría comercial y de producto — 17 de diciembre de 2026
+- [x] Página pública: paleta blanco, negro y azul cobalto; imagen principal sin recuadro gris; botón «Solicitar información»; acceso a «Cambiar destino» en el menú.
+- [x] Retirar «sin mensualidades» (promesa no aprobada); precios $249/$299 MXN reconfirmados por el titular.
+- [x] Panel: recorrido de los diez módulos en escritorio y móvil sin errores; corregidos el título «Placas/Sucursales registradas» y el solapamiento de indicadores del mapa en móvil.
+- [ ] Decidir si el panel privado debe aclararse (pregunta abierta al titular).
+- [ ] Fotografías reales de una placa instalada en mostrador y mesa (las envía el titular).
