@@ -37,5 +37,5 @@
 - [x] Página pública: paleta blanco, negro y azul cobalto; imagen principal sin recuadro gris; botón «Solicitar información»; acceso a «Cambiar destino» en el menú.
 - [x] Retirar «sin mensualidades» (promesa no aprobada); precios $249/$299 MXN reconfirmados por el titular.
 - [x] Panel: recorrido de los diez módulos en escritorio y móvil sin errores; corregidos el título «Placas/Sucursales registradas» y el solapamiento de indicadores del mapa en móvil.
-- [ ] Decidir si el panel privado debe aclararse (pregunta abierta al titular).
+- [x] Panel privado: conservar el diseño oscuro; el titular confirmó que la paleta clara aplica solo a la página pública.
 - [ ] Fotografías reales de una placa instalada en mostrador y mesa (las envía el titular).
